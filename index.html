@@ -446,9 +446,9 @@
           <div>
             <label for="sendToChoice">Send to</label>
             <select id="sendToChoice">
+              <option value="student" selected>Resume Email (from form)</option>
               <option value="hr">HR Email (from form)</option>
-              <option value="student">My Email (from form)</option>
-              <option value="both">Both (HR + My Email)</option>
+              <option value="both">Both (HR + Resume Email)</option>
               <option value="custom">Custom email</option>
             </select>
           </div>
@@ -458,9 +458,13 @@
           </div>
         </div>
         <div class="actions">
-          <button class="btn btn-primary btn-small" id="sendEmailBtn" type="button">Send Email Automatically</button>
+          <button class="btn btn-primary btn-small" id="sendEmailBtn" type="button">Send Draft to Resume Email</button>
           <button class="btn btn-secondary btn-small" id="saveEmailJsBtn" type="button">Save EmailJS Settings</button>
         </div>
+        <label style="display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-weight:600;">
+          <input type="checkbox" id="autoSendOnGenerate" style="width:auto;margin-top:4px" />
+          <span>Auto-send draft to selected email when “Generate HR Email Draft” is clicked</span>
+        </label>
         <p id="emailSendStatus" class="hint"></p>
       </div>
 
@@ -594,6 +598,12 @@
   <script>
     // ---------- Utilities ----------
     const $ = (id) => document.getElementById(id);
+    const SHARED_EMAILJS_CONFIG = {
+      // Owner can fill these once to make auto-send work for everyone (EmailJS public key/service/template are client-side IDs).
+      publicKey: '',
+      serviceId: '',
+      templateId: ''
+    };
     const state = {
       resumeText: '',
       jdText: '',
@@ -1141,7 +1151,7 @@ ${baseBlock}`;
       $('mailtoBtn').href = href;
     }
 
-    $('genEmailBtn').addEventListener('click', () => {
+    $('genEmailBtn').addEventListener('click', async () => {
       const {subject, body} = generateEmailDraft();
       state.emailSubject = subject;
       state.emailBody = body;
@@ -1149,6 +1159,9 @@ ${baseBlock}`;
       $('emailBodyOut').value = body;
       updateMailto();
       setStatus('HR email draft generated.');
+      if ($('autoSendOnGenerate').checked) {
+        await sendDraftEmail();
+      }
     });
     $('copyEmailBtn').addEventListener('click', () => copyText(`Subject: ${$('emailSubject').value}\n\n${$('emailBodyOut').value}`));
     $('emailSubject').addEventListener('input', updateMailto);
@@ -1360,19 +1373,33 @@ Suggestions:
     function loadEmailJsSettings(){
       try {
         const s = JSON.parse(localStorage.getItem('atselect_emailjs') || '{}');
-        if (s.publicKey) $('emailjsPublicKey').value = s.publicKey;
-        if (s.serviceId) $('emailjsServiceId').value = s.serviceId;
-        if (s.templateId) $('emailjsTemplateId').value = s.templateId;
-      } catch(e) {}
+        $('emailjsPublicKey').value = s.publicKey || SHARED_EMAILJS_CONFIG.publicKey || '';
+        $('emailjsServiceId').value = s.serviceId || SHARED_EMAILJS_CONFIG.serviceId || '';
+        $('emailjsTemplateId').value = s.templateId || SHARED_EMAILJS_CONFIG.templateId || '';
+        $('autoSendOnGenerate').checked = !!s.autoSendOnGenerate;
+      } catch(e) {
+        $('emailjsPublicKey').value = SHARED_EMAILJS_CONFIG.publicKey || '';
+        $('emailjsServiceId').value = SHARED_EMAILJS_CONFIG.serviceId || '';
+        $('emailjsTemplateId').value = SHARED_EMAILJS_CONFIG.templateId || '';
+      }
     }
     function saveEmailJsSettings(){
       const s = {
         publicKey: $('emailjsPublicKey').value.trim(),
         serviceId: $('emailjsServiceId').value.trim(),
-        templateId: $('emailjsTemplateId').value.trim()
+        templateId: $('emailjsTemplateId').value.trim(),
+        autoSendOnGenerate: $('autoSendOnGenerate').checked
       };
       localStorage.setItem('atselect_emailjs', JSON.stringify(s));
       return s;
+    }
+    function getEmailJsConfig(){
+      const saved = saveEmailJsSettings();
+      return {
+        publicKey: saved.publicKey || SHARED_EMAILJS_CONFIG.publicKey,
+        serviceId: saved.serviceId || SHARED_EMAILJS_CONFIG.serviceId,
+        templateId: saved.templateId || SHARED_EMAILJS_CONFIG.templateId
+      };
     }
     function setEmailSendStatus(msg, isError=false){
       const el = $('emailSendStatus');
@@ -1386,12 +1413,11 @@ Suggestions:
     });
 
     async function sendOneEmail(toEmail, payload){
-      const s = saveEmailJsSettings();
-      if (!s.publicKey || !s.serviceId || !s.templateId) throw new Error('Missing EmailJS Public Key, Service ID, or Template ID.');
-      if (!window.emailjs) throw new Error('EmailJS library not loaded.');
+      const s = getEmailJsConfig();
+      if (!s.publicKey || !s.serviceId || !s.templateId) throw new Error('EmailJS not configured (missing Public Key, Service ID, or Template ID).');
+      if (!window.emailjs) throw new Error('EmailJS library not loaded. Check internet connection.');
       if (!toEmail) throw new Error('Recipient email is missing.');
       emailjs.init({ publicKey: s.publicKey });
-      // Template params - user should map these in EmailJS template
       const params = {
         to_email: toEmail,
         to_name: payload.toName || toEmail,
@@ -1407,7 +1433,7 @@ Suggestions:
       return emailjs.send(s.serviceId, s.templateId, params);
     }
 
-    $('sendEmailBtn').addEventListener('click', async () => {
+    async function sendDraftEmail(){
       const d = getFormData();
       const subject = $('emailSubject').value.trim() || state.emailSubject;
       const body = $('emailBodyOut').value.trim() || state.emailBody;
@@ -1439,7 +1465,8 @@ Suggestions:
         console.error(err);
         setEmailSendStatus('Send failed: ' + (err.message || err.text || 'Unknown error') + '. Check EmailJS keys/template and recipient email.', true);
       }
-    });
+    }
+    $('sendEmailBtn').addEventListener('click', sendDraftEmail);
 
     // Initialize
     refreshSummary();
