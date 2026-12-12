@@ -136,3 +136,5 @@ textarea.big{min-height:220px}
 .demo-cred .btn{margin-top:10px}
 .small-note{font-size:.78rem;color:var(--muted);line-height:1.7;margin-top:14px}
 table.simple{width:100%;border-collapse:collapse} table.simple td{padding:8px 0;border-bottom:1px solid #e7edf5;vertical-align:top} table.simple td:first-child{color:var(--navy);font-weight:700;width:220px}
+.ai-note{padding:24px 0 42px;text-align:center;color:var(--muted);font-size:.78rem;line-height:1.7;border-top:1px solid var(--line);margin-top:30px}
+.ai-note strong{color:var(--navy)}

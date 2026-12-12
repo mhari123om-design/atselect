@@ -1,6 +1,8 @@
 ﻿# AUTOATS-BY BRIGHT BROTHER'S OF BIT MESRA
 
-Free ATS resume tester for all college students (any college, any department, any stream), themed in BIT Mesra's navy / red / gold colors.
+> ⚡ **Note:** This project is **fully AI-generated**, but it is **fully functional** and ready to use.
+
+Free ATS resume tester for all college students (any college, any department, any stream), themed in BIT Mesra's official red / navy / gold colors.
 
 ## Login
 - Default email: `brightbrothers@bitmesra.ac.in`
