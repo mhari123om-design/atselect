@@ -8,25 +8,78 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 </head>
 <body>
   <div class="rainbow-bar"></div>
   <header class="wrap">
     <div class="nav">
-      <a class="brand" href="step8.html"><div class="logo">A</div><div><h1>AUTO<span>ATS</span></h1><p>BY BRIGHT BROTHER'S OF BIT MESRA</p></div></a>
+      <a class="brand" href="step8.html"><div class="logo">BIT</div><div><h1>AUTO<span>ATS</span></h1><p>BY BRIGHT BROTHER'S OF BIT MESRA</p></div></a>
       <div class="nav-links"><a href="#" id="logoutBtn">Logout</a></div>
     </div>
     <div id="stepNav" class="step-nav"></div>
   </header>
   <main class="wrap">
     <section class="hero">
-      <div class="eyebrow">✨ Global • Free • For All Students</div>
-      <h2><span class="hl">Student Form</span> & Google Form</h2>
-      <p class="lead">Collect the basic 5-point resume details and connect your Google Form. This is where your AUTOATS journey begins.</p>
+      <div class="eyebrow">BIT Mesra • Student Registration</div>
+      <h2>Student <span class="hl">Registration Form</span></h2>
+      <p class="lead">Fill your details and upload your resume once. Everything auto-saves and flows into your ATS scan, cover letter, HR email draft and corrected resume.</p>
     </section>
 
     <section class="panel gold">
-      <h3>5-Point Student Summary (Auto-filled from your details)</h3>
+      <h3>Student Details</h3>
+      <p class="sub">Fields marked <strong>*</strong> are required. Details auto-save in your browser.</p>
+      <div class="row">
+        <div><label for="studentName">Full Name *</label><input id="studentName" type="text" placeholder="e.g., Priya Sharma" /></div>
+        <div><label for="studentEmail">Your Email (resume email) *</label><input id="studentEmail" type="email" placeholder="e.g., priya@gmail.com" /></div>
+      </div>
+      <div class="row3">
+        <div><label for="collegeName">College Name *</label><input id="collegeName" type="text" placeholder="e.g., BIT Mesra / ABC College" /></div>
+        <div><label for="department">Department *</label><input id="department" type="text" placeholder="e.g., CSE" /></div>
+        <div><label for="stream">Stream / Course *</label><input id="stream" type="text" placeholder="e.g., B.Tech" /></div>
+      </div>
+      <div class="row">
+        <div><label for="companyName">Target Company</label><input id="companyName" type="text" placeholder="e.g., TCS / Deloitte" /></div>
+        <div><label for="roleName">Target Role / Job Title</label><input id="roleName" type="text" placeholder="e.g., Software Engineer Intern" /></div>
+      </div>
+      <div class="row">
+        <div><label for="hrEmail">HR Email (for draft)</label><input id="hrEmail" type="email" placeholder="e.g., hr@company.com" /></div>
+        <div><label for="experienceLevel">Level</label>
+          <select id="experienceLevel">
+            <option value="student">College Student / Fresher</option>
+            <option value="intern">Internship Applicant</option>
+            <option value="entry">Entry Level (0-2 years)</option>
+            <option value="experienced">Experienced</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <h3>Resume Upload</h3>
+      <p class="sub">Upload your resume (PDF, DOCX, TXT) — text is extracted automatically for ATS scanning. You can also paste it later on the Resume &amp; JD page.</p>
+      <label for="resumeFile">Resume file (PDF, DOCX, TXT)</label>
+      <div class="file-box">
+        <div><strong>Choose your resume file</strong></div>
+        <input id="resumeFile" type="file" accept=".pdf,.docx,.txt,.md,.html" />
+        <div id="fileName" class="file-name">No file selected</div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-secondary btn-small" id="extractBtn" type="button">Extract Text from File</button>
+        <button class="btn btn-secondary btn-small" id="clearResumeBtn" type="button">Clear Resume</button>
+      </div>
+      <p id="resumeInfo" class="hint">No resume uploaded yet.</p>
+
+      <p id="statusLine" class="hint"></p>
+      <div class="actions">
+        <button class="btn btn-primary" id="submitFormBtn" type="button">Submit Form</button>
+        <a class="btn btn-secondary" href="step2.html">Next: Resume &amp; JD →</a>
+      </div>
+      <div id="submitMsg" class="notice hidden" style="margin-top:14px"></div>
+    </section>
+
+    <section class="panel">
+      <h3>Your 5-Point Summary</h3>
       <p class="sub">These 5 points are used across the app: Name, Email, College, Department/Stream, Target Company/Role.</p>
       <div class="list-box">
         <table class="simple">
@@ -35,48 +88,102 @@
           <tr><td>College</td><td id="fpCollege">—</td></tr>
           <tr><td>Department / Stream</td><td id="fpDept">—</td></tr>
           <tr><td>Target Company / Role</td><td id="fpTarget">—</td></tr>
+          <tr><td>Resume</td><td id="fpResume">Not uploaded</td></tr>
         </table>
         <div class="actions">
           <button class="btn btn-secondary btn-small" id="refreshSummaryBtn" type="button">Refresh Summary</button>
           <button class="btn btn-secondary btn-small" id="copySummaryBtn" type="button">Copy Summary</button>
         </div>
       </div>
-
-      <div class="divider"></div>
-      <h3>Google Form (for your college/students)</h3>
-      <p class="sub">Paste your Google Form link to embed it here. Responses will be saved to your Google Form/Sheet.</p>
-      <label for="googleFormUrl">Google Form link (share link or embed URL)</label>
-      <input id="googleFormUrl" type="text" placeholder="https://docs.google.com/forms/..." />
-      <div class="actions">
-        <button class="btn btn-primary btn-small" id="loadFormBtn" type="button">Load Google Form</button>
-        <a class="btn btn-secondary btn-small" id="openFormBtn" href="#" target="_blank" rel="noopener">Open Form in New Tab</a>
-      </div>
-      <div id="formEmbedWrap" style="margin-top:16px;background:#140d28;border:1px solid #5a4a8a;border-radius:14px;min-height:420px;overflow:hidden;display:grid;place-items:center;padding:10px">
-        <div class="mini" style="text-align:center;padding:20px">No Google Form loaded yet. Paste your form link and click <strong>Load Google Form</strong>.</div>
-      </div>
-      <p id="statusLine" class="hint"></p>
-      <div class="actions"><a class="btn btn-primary" href="step1.html">Next →</a></div>
     </section>
   </main>
 
   <script src="app.js"></script>
   <script>
     initCommon('step8');
+
+    const fileInput = document.getElementById('resumeFile');
+
+    function showResumeInfo(){
+      const t = getState().resumeText || '';
+      const el = document.getElementById('resumeInfo');
+      const sum = document.getElementById('fpResume');
+      if (t) { el.textContent = 'Resume text saved (' + t.length + ' characters). Re-upload to replace.'; sum.textContent = 'Uploaded (' + t.length + ' chars)'; }
+      else { el.textContent = 'No resume uploaded yet.'; sum.textContent = 'Not uploaded'; }
+    }
+    showResumeInfo();
+
+    fileInput.addEventListener('change', e => {
+      const f = e.target.files[0];
+      document.getElementById('fileName').textContent = f ? f.name : 'No file selected';
+    });
+
+    document.getElementById('extractBtn').addEventListener('click', async () => {
+      const f = fileInput.files[0];
+      if (!f) { setStatus('Please choose a resume file first.', true); return; }
+      setStatus('Extracting text from ' + f.name + '...');
+      try {
+        const text = cleanText(await extractTextFromFile(f));
+        document.getElementById('resumeText') && (document.getElementById('resumeText').value = text);
+        saveState({ resumeText: text, resumeFileName: f.name });
+        showResumeInfo();
+        refreshSummary();
+        setStatus('Resume uploaded and text extracted successfully.');
+      } catch (err) {
+        console.error(err);
+        setStatus('Could not extract text: ' + err.message, true);
+      }
+    });
+
+    document.getElementById('clearResumeBtn').addEventListener('click', () => {
+      fileInput.value = '';
+      document.getElementById('fileName').textContent = 'No file selected';
+      saveState({ resumeText: '', resumeFileName: '' });
+      showResumeInfo();
+      refreshSummary();
+      setStatus('Resume cleared.');
+    });
+
+    document.getElementById('submitFormBtn').addEventListener('click', () => {
+      const d = getFormData();
+      const values = {
+        studentName: document.getElementById('studentName').value.trim(),
+        studentEmail: document.getElementById('studentEmail').value.trim(),
+        collegeName: document.getElementById('collegeName').value.trim(),
+        department: document.getElementById('department').value.trim(),
+        stream: document.getElementById('stream').value.trim(),
+        companyName: document.getElementById('companyName').value.trim(),
+        roleName: document.getElementById('roleName').value.trim(),
+        hrEmail: document.getElementById('hrEmail').value.trim(),
+        experienceLevel: document.getElementById('experienceLevel').value
+      };
+      const missing = [];
+      if (!values.studentName) missing.push('Full Name');
+      if (!values.studentEmail) missing.push('Email');
+      if (!values.collegeName) missing.push('College Name');
+      if (!values.department) missing.push('Department');
+      if (!values.stream) missing.push('Stream / Course');
+      if (missing.length) {
+        setStatus('Please fill required fields: ' + missing.join(', ') + '.', true);
+        return;
+      }
+      saveState(values);
+      refreshSummary();
+      const st = getState();
+      const msg = document.getElementById('submitMsg');
+      msg.classList.remove('hidden');
+      msg.innerHTML = '<strong>✅ Form submitted successfully!</strong><br>Your details are saved. ' +
+        (st.resumeText ? 'Resume text is ready for ATS scan.' : 'Tip: upload your resume above for a better ATS scan.') +
+        '<br><a class="btn btn-primary btn-small" href="step2.html" style="margin-top:10px">Continue to Resume &amp; JD →</a>';
+      setStatus('Form submitted successfully.');
+      msg.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
     document.getElementById('refreshSummaryBtn').addEventListener('click', refreshSummary);
-    document.getElementById('copySummaryBtn').addEventListener('click', ()=>{
-      const d=getFormData();
-      copyText(`Name: ${d.name}\nEmail: ${d.email}\nCollege: ${d.college}\nDepartment/Stream: ${d.department} / ${d.stream}\nTarget Company/Role: ${d.company} / ${d.role}`);
+    document.getElementById('copySummaryBtn').addEventListener('click', () => {
+      const d = getFormData();
+      copyText('Name: ' + d.name + '\nEmail: ' + d.email + '\nCollege: ' + d.college + '\nDepartment/Stream: ' + d.department + ' / ' + d.stream + '\nTarget Company/Role: ' + d.company + ' / ' + d.role);
     });
-    function normalizeFormUrl(url){ const u=(url||'').trim(); if(!u) return ''; if(u.includes('docs.google.com/forms') && !u.includes('embedded=true')){ if(u.includes('/viewform')) return u.replace('/viewform','/viewform?embedded=true'); return u + (u.includes('?')?'&':'?') + 'embedded=true'; } return u; }
-    document.getElementById('loadFormBtn').addEventListener('click', ()=>{
-      const raw=document.getElementById('googleFormUrl').value.trim(); if(!raw){ setStatus('Paste a Google Form URL first.',true); return; }
-      const url=normalizeFormUrl(raw);
-      document.getElementById('formEmbedWrap').innerHTML = `<iframe src="${url.replace(/"/g,'&quot;')}" width="100%" height="640" frameborder="0" marginheight="0" marginwidth="0" style="background:#fff;border:0;border-radius:10px">Loading…</iframe>`;
-      document.getElementById('openFormBtn').href = raw; saveState({googleFormUrl:raw}); setStatus('Google Form loaded.');
-    });
-    document.getElementById('openFormBtn').addEventListener('click',(e)=>{ const raw=document.getElementById('googleFormUrl').value.trim(); if(!raw){ e.preventDefault(); setStatus('Paste a Google Form URL first.',true);} else { e.currentTarget.href=raw; } });
-    // auto-load saved form
-    const saved=getState().googleFormUrl; if(saved){ document.getElementById('googleFormUrl').value=saved; }
   </script>
 </body>
 </html>

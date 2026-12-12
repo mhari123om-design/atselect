@@ -17,8 +17,8 @@ function cleanText(s){ return (s||'').replace(/\r/g,'').replace(/[ \t]+/g,' ').r
 function words(s){ return cleanText(s).split(/\s+/).filter(Boolean); }
 function lower(s){ return (s||'').toLowerCase(); }
 function unique(arr){ return [...new Set(arr.filter(Boolean))]; }
-function setStatus(msg, isError=false){ const el=$('statusLine'); if(!el) return; el.textContent=msg; el.style.color=isError?'#ffb3bd':'#d7caef'; }
-function setEmailSendStatus(msg,isError=false){ const el=$('emailSendStatus'); if(!el) return; el.textContent=msg; el.style.color=isError?'#ffb3bd':'#9ff0c9'; }
+function setStatus(msg, isError=false){ const el=$('statusLine'); if(!el) return; el.textContent=msg; el.style.color=isError?'#ffb3b3':'#a9c6ea'; }
+function setEmailSendStatus(msg,isError=false){ const el=$('emailSendStatus'); if(!el) return; el.textContent=msg; el.style.color=isError?'#ffb3b3':'#8ef0b8'; }
 
 function getFormData(){
   const s=getState();
@@ -156,7 +156,7 @@ function setBar(id,val){ const el=$(id); if(el) el.style.width=Math.max(0,Math.m
 function renderAnalysis(a){
   if(!a) return;
   const set=(id,v)=>{const el=$(id); if(el) el.textContent=v;};
-  set('scoreNum',a.total); const ring=$('scoreRing'); if(ring){ ring.style.setProperty('--score',a.total); ring.style.setProperty('--ring-color', a.total>=75?'#5ee6a8':a.total>=50?'#f6c453':'#ff7b8a'); }
+  set('scoreNum',a.total); const ring=$('scoreRing'); if(ring){ ring.style.setProperty('--score',a.total); ring.style.setProperty('--ring-color', a.total>=75?'#4ade80':a.total>=50?'#f1b405':'#ff6b6b'); }
   const verdict=$('verdict'); if(verdict){ verdict.className='verdict '+(a.total>=75?'good':a.total>=50?'mid':'bad'); verdict.textContent=a.total>=75?'Strong ATS match — good to apply (after review).':a.total>=50?'Moderate match — improve keywords and sections.':'Low match — needs ATS correction before applying.'; }
   set('verdictText', a.jdKeywords.length ? `Matched ${a.matched.length} of ${a.jdKeywords.length} job-description keywords.` : 'No job description provided; score is based on resume structure/quality.');
   set('mKeywords',a.keywordScore+'%'); set('mSections',a.foundSections+'/8'); set('mWords',a.wordCount+' words');
@@ -212,7 +212,7 @@ function generateInterviewPrep(d,a,resumeText,jdText){
 }
 function copyText(text){ if(!text) return setStatus('Nothing to copy yet.',true); navigator.clipboard.writeText(text).then(()=>setStatus('Copied to clipboard.')).catch(()=>setStatus('Copy failed. Please copy manually.',true)); }
 function downloadBlob(filename, content, mime){ const blob=new Blob([content],{type:mime}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000); }
-function toHtmlDoc(title,text){ const body=esc(text).replace(/\n/g,'<br/>'); return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${esc(title)}</title><style>body{font-family:Arial,sans-serif;line-height:1.6;margin:40px;color:#222;max-width:900px}h1{color:#6b46c1}</style></head><body><h1>${esc(title)}</h1><div>${body}</div></body></html>`; }
+function toHtmlDoc(title,text){ const body=esc(text).replace(/\n/g,'<br/>'); return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${esc(title)}</title><style>body{font-family:Arial,sans-serif;line-height:1.6;margin:40px;color:#1b2433;max-width:900px}h1{color:#b31b1b}</style></head><body><h1>${esc(title)}</h1><div>${body}</div></body></html>`; }
 function downloadPdf(filename,title,text){ const {jsPDF}=window.jspdf; const doc=new jsPDF({unit:'pt',format:'a4'}); const margin=40; const pageWidth=doc.internal.pageSize.getWidth(); const pageHeight=doc.internal.pageSize.getHeight(); const maxWidth=pageWidth-margin*2; doc.setFont('helvetica','bold'); doc.setFontSize(14); doc.text(title,margin,50); doc.setFont('helvetica','normal'); doc.setFontSize(10); const lines=doc.splitTextToSize(text,maxWidth); let y=75; lines.forEach(line=>{ if(y>pageHeight-40){doc.addPage(); y=40;} doc.text(line,margin,y); y+=14; }); doc.save(filename); }
 async function downloadDocx(filename,title,text){ if(!window.docx){ await new Promise((resolve,reject)=>{ const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js'; s.onload=resolve; s.onerror=()=>reject(new Error('Could not load DOCX library.')); document.head.appendChild(s); }); } const {Document,Packer,Paragraph,TextRun,HeadingLevel}=window.docx; const lines=text.split('\n'); const children=[new Paragraph({text:title,heading:HeadingLevel.HEADING_1})]; lines.forEach(line=>children.push(new Paragraph({children:[new TextRun({text:line,size:22,font:'Arial'})]}))); const doc=new Document({sections:[{properties:{},children}]}); const blob=await Packer.toBlob(doc); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000); }
 
@@ -259,10 +259,9 @@ async function sendDraftEmail(){
 
 function initNav(active){
   const nav=$('stepNav'); if(!nav) return;
-  // Requested order: step-08, step-01, step-02, step 3, step-04, step-05, step-07, step-06 and last
+  // BIT Mesra flow
   const items=[
     {href:'step8.html',id:'step8',label:'Student Form'},
-    {href:'step1.html',id:'step1',label:'Details'},
     {href:'step2.html',id:'step2',label:'Resume & JD'},
     {href:'step3.html',id:'step3',label:'ATS Result'},
     {href:'step4.html',id:'step4',label:'Cover / Email / Correct'},
