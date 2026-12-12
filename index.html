@@ -11,6 +11,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <style>
     :root{
       --bg:#fffaf0;
@@ -423,7 +424,44 @@
         <input id="emailSubject" type="text" placeholder="Subject will be generated..." />
         <label for="emailBodyOut">Email body</label>
         <textarea id="emailBodyOut" class="output" placeholder="Your HR email draft will appear here..."></textarea>
-        <p class="hint">"Send to HR email" works via your email app (mailto). Automatic server-side sending requires an email service/API key (not included in this free static version).</p>
+
+        <div class="divider"></div>
+        <h4 style="margin:0 0 8px">Automatic Email Send (Free via EmailJS)</h4>
+        <p class="hint" style="margin-top:0">To enable real automatic sending, create a free <a href="https://www.emailjs.com/" target="_blank" rel="noopener">EmailJS</a> account, add an email service + template, then paste your keys below. Keys are saved only in this browser (localStorage).</p>
+        <div class="row3">
+          <div>
+            <label for="emailjsPublicKey">EmailJS Public Key</label>
+            <input id="emailjsPublicKey" type="text" placeholder="e.g., abCdEfGh123" />
+          </div>
+          <div>
+            <label for="emailjsServiceId">Service ID</label>
+            <input id="emailjsServiceId" type="text" placeholder="e.g., service_xxx" />
+          </div>
+          <div>
+            <label for="emailjsTemplateId">Template ID</label>
+            <input id="emailjsTemplateId" type="text" placeholder="e.g., template_xxx" />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="sendToChoice">Send to</label>
+            <select id="sendToChoice">
+              <option value="hr">HR Email (from form)</option>
+              <option value="student">My Email (from form)</option>
+              <option value="both">Both (HR + My Email)</option>
+              <option value="custom">Custom email</option>
+            </select>
+          </div>
+          <div>
+            <label for="customSendEmail">Custom email (if selected)</label>
+            <input id="customSendEmail" type="email" placeholder="custom@example.com" />
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary btn-small" id="sendEmailBtn" type="button">Send Email Automatically</button>
+          <button class="btn btn-secondary btn-small" id="saveEmailJsBtn" type="button">Save EmailJS Settings</button>
+        </div>
+        <p id="emailSendStatus" class="hint"></p>
       </div>
 
       <div id="correctTab" class="tab-panel">
@@ -1318,9 +1356,95 @@ Suggestions:
       });
     });
 
+    // ---------- EmailJS (automatic send) ----------
+    function loadEmailJsSettings(){
+      try {
+        const s = JSON.parse(localStorage.getItem('atselect_emailjs') || '{}');
+        if (s.publicKey) $('emailjsPublicKey').value = s.publicKey;
+        if (s.serviceId) $('emailjsServiceId').value = s.serviceId;
+        if (s.templateId) $('emailjsTemplateId').value = s.templateId;
+      } catch(e) {}
+    }
+    function saveEmailJsSettings(){
+      const s = {
+        publicKey: $('emailjsPublicKey').value.trim(),
+        serviceId: $('emailjsServiceId').value.trim(),
+        templateId: $('emailjsTemplateId').value.trim()
+      };
+      localStorage.setItem('atselect_emailjs', JSON.stringify(s));
+      return s;
+    }
+    function setEmailSendStatus(msg, isError=false){
+      const el = $('emailSendStatus');
+      el.textContent = msg;
+      el.style.color = isError ? '#b33a3a' : '#1f6a45';
+    }
+
+    $('saveEmailJsBtn').addEventListener('click', () => {
+      saveEmailJsSettings();
+      setEmailSendStatus('EmailJS settings saved in this browser.');
+    });
+
+    async function sendOneEmail(toEmail, payload){
+      const s = saveEmailJsSettings();
+      if (!s.publicKey || !s.serviceId || !s.templateId) throw new Error('Missing EmailJS Public Key, Service ID, or Template ID.');
+      if (!window.emailjs) throw new Error('EmailJS library not loaded.');
+      if (!toEmail) throw new Error('Recipient email is missing.');
+      emailjs.init({ publicKey: s.publicKey });
+      // Template params - user should map these in EmailJS template
+      const params = {
+        to_email: toEmail,
+        to_name: payload.toName || toEmail,
+        from_name: payload.fromName,
+        reply_to: payload.replyTo,
+        subject: payload.subject,
+        message: payload.body,
+        applicant_name: payload.fromName,
+        applicant_email: payload.replyTo,
+        company: payload.company,
+        role: payload.role
+      };
+      return emailjs.send(s.serviceId, s.templateId, params);
+    }
+
+    $('sendEmailBtn').addEventListener('click', async () => {
+      const d = getFormData();
+      const subject = $('emailSubject').value.trim() || state.emailSubject;
+      const body = $('emailBodyOut').value.trim() || state.emailBody;
+      if (!subject || !body) { setEmailSendStatus('Generate the email draft first.', true); return; }
+      const choice = $('sendToChoice').value;
+      const recipients = [];
+      if (choice === 'hr') recipients.push(d.hrEmail);
+      else if (choice === 'student') recipients.push(d.email);
+      else if (choice === 'both') { recipients.push(d.hrEmail); recipients.push(d.email); }
+      else if (choice === 'custom') recipients.push($('customSendEmail').value.trim());
+
+      const uniqueRecipients = [...new Set(recipients.filter(Boolean))];
+      if (!uniqueRecipients.length) { setEmailSendStatus('No recipient email found. Fill the HR/My/Custom email field.', true); return; }
+
+      setEmailSendStatus('Sending email...');
+      try {
+        for (const to of uniqueRecipients) {
+          await sendOneEmail(to, {
+            toName: to === d.hrEmail ? 'Hiring Team' : d.name,
+            fromName: d.name,
+            replyTo: d.email,
+            subject, body,
+            company: d.company,
+            role: d.role
+          });
+        }
+        setEmailSendStatus('Email sent successfully to: ' + uniqueRecipients.join(', '));
+      } catch (err) {
+        console.error(err);
+        setEmailSendStatus('Send failed: ' + (err.message || err.text || 'Unknown error') + '. Check EmailJS keys/template and recipient email.', true);
+      }
+    });
+
     // Initialize
     refreshSummary();
     updateMailto();
+    loadEmailJsSettings();
     setStatus('Ready. Fill details, upload/paste your resume, and click Analyze Resume.');
   </script>
 </body>
