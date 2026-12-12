@@ -12,6 +12,11 @@ Free, global, multi-page ATS resume tester for all college students (any college
 - Step 07: Download (TXT, MD, HTML, JSON, PDF, DOC, DOCX)
 - Step 06: Interview Prep (Last)
 
+## Login
+- Default email: `brightbrothers@bitmesra.ac.in`
+- Default password: `AUTOATS@2026`
+- Login page pre-fills these; click "Fill default login" to reset.
+
 ## Features
 - Login page (client-side demo gate)
 - ATS score, keyword match, missing keywords, section checks

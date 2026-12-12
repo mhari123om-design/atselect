@@ -123,6 +123,10 @@ textarea.big{min-height:220px}
 .login-card .logo{width:72px;height:72px;font-size:1.8rem;margin-bottom:14px}
 .login-card h2{font-family:"Space Grotesk",sans-serif;font-size:2rem;margin:8px 0 10px}
 .sparkle{color:#ffe08a}
+.demo-cred{margin:18px 0 6px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,rgba(139,92,246,.18),rgba(246,196,83,.12));border:1px solid rgba(246,196,83,.4);font-size:.85rem;line-height:1.9;color:#f3ecff}
+.demo-cred strong{display:block;margin-bottom:4px;color:#ffe08a;font-size:.8rem;text-transform:uppercase;letter-spacing:.6px}
+.demo-cred code{background:rgba(0,0,0,.35);padding:2px 8px;border-radius:6px;border:1px solid rgba(167,139,250,.35);color:#ffe8a3;font-size:.85rem}
+.demo-cred .btn{margin-top:10px}
 .small-note{font-size:.78rem;color:#cbbfe6;line-height:1.7;margin-top:14px}
 table.simple{width:100%;border-collapse:collapse} table.simple td{padding:8px 0;border-bottom:1px solid rgba(167,139,250,.15);vertical-align:top} table.simple td:first-child{color:#ffe8a3;font-weight:700;width:220px}
 `

@@ -19,6 +19,13 @@
       <p class="sub" style="margin-bottom:8px"><strong>BY BRIGHT BROTHER'S OF BIT MESRA</strong></p>
       <p class="sub">Free global ATS resume tester for all college students (any college, any department, any stream). Login to continue.</p>
 
+      <div class="demo-cred">
+        <strong>Default demo login</strong>
+        <div>Email: <code>brightbrothers@bitmesra.ac.in</code></div>
+        <div>Password: <code>AUTOATS@2026</code></div>
+        <button class="btn btn-secondary btn-small" id="fillDemoBtn" type="button">Fill default login</button>
+      </div>
+
       <label for="loginName">Your Name</label>
       <input id="loginName" type="text" placeholder="Enter your name" />
 
@@ -26,7 +33,7 @@
       <input id="loginEmail" type="email" placeholder="Enter your email" />
 
       <label for="loginPass">Password (demo login)</label>
-      <input id="loginPass" type="password" placeholder="Create/enter any password" />
+      <input id="loginPass" type="password" placeholder="Enter password" />
 
       <div class="actions">
         <button class="btn btn-primary" id="loginBtn" type="button">Login / Enter AUTOATS</button>
@@ -37,18 +44,31 @@
   </div>
 
   <script>
+    const DEFAULT_LOGIN = { email: 'brightbrothers@bitmesra.ac.in', pass: 'AUTOATS@2026' };
     const nameEl = document.getElementById('loginName');
     const emailEl = document.getElementById('loginEmail');
     const passEl = document.getElementById('loginPass');
     const msg = document.getElementById('loginMsg');
     const saved = JSON.parse(localStorage.getItem('autoats_user') || '{}');
-    if (saved.name) nameEl.value = saved.name;
-    if (saved.email) emailEl.value = saved.email;
+    nameEl.value = saved.name || "Bright Brother's";
+    emailEl.value = saved.email || DEFAULT_LOGIN.email;
+    passEl.value = DEFAULT_LOGIN.pass;
+    document.getElementById('fillDemoBtn').addEventListener('click', () => {
+      nameEl.value = saved.name || "Bright Brother's";
+      emailEl.value = DEFAULT_LOGIN.email;
+      passEl.value = DEFAULT_LOGIN.pass;
+      msg.textContent = '';
+    });
     document.getElementById('loginBtn').addEventListener('click', () => {
       const name = nameEl.value.trim();
       const email = emailEl.value.trim();
       const pass = passEl.value.trim();
       if (!name || !email || !pass) { msg.textContent = 'Please fill name, email, and password.'; msg.style.color = '#ffb3bd'; return; }
+      if (email.toLowerCase() !== DEFAULT_LOGIN.email || pass !== DEFAULT_LOGIN.pass) {
+        msg.textContent = 'Invalid email or password. Use the default demo login shown above.';
+        msg.style.color = '#ffb3bd';
+        return;
+      }
       localStorage.setItem('autoats_user', JSON.stringify({name, email}));
       localStorage.setItem('autoats_logged_in', '1');
       // prefill form fields
