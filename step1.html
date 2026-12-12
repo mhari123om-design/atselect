@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Step 01 — Details | AUTOATS-BY BRIGHT BROTHER'S OF BIT MESRA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="rainbow-bar"></div>
+  <header class="wrap">
+    <div class="nav">
+      <a class="brand" href="step8.html"><div class="logo">A</div><div><h1>AUTO<span>ATS</span></h1><p>BY BRIGHT BROTHER'S OF BIT MESRA</p></div></a>
+      <div class="nav-links"><a href="#" id="logoutBtn">Logout</a></div>
+    </div>
+    <div id="stepNav" class="step-nav"></div>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Step 01</div>
+      <h2>Student & <span class="hl">Application Details</span></h2>
+      <p class="lead">Fill your basic details. These are used for ATS report, cover letter, email draft, and corrected resume.</p>
+    </section>
+
+    <section class="panel">
+      <div class="section-tag">Step 01</div>
+      <h3>Basic Information</h3>
+      <p class="sub">All fields are saved automatically in your browser.</p>
+      <div class="row">
+        <div><label for="studentName">Full Name *</label><input id="studentName" type="text" placeholder="e.g., Priya Sharma" /></div>
+        <div><label for="studentEmail">Your Email (resume email) *</label><input id="studentEmail" type="email" placeholder="e.g., priya@gmail.com" /></div>
+      </div>
+      <div class="row3">
+        <div><label for="collegeName">College Name *</label><input id="collegeName" type="text" placeholder="e.g., BIT Mesra / ABC College" /></div>
+        <div><label for="department">Department *</label><input id="department" type="text" placeholder="e.g., CSE" /></div>
+        <div><label for="stream">Stream / Course *</label><input id="stream" type="text" placeholder="e.g., B.Tech" /></div>
+      </div>
+      <div class="row">
+        <div><label for="companyName">Target Company</label><input id="companyName" type="text" placeholder="e.g., TCS / Deloitte" /></div>
+        <div><label for="roleName">Target Role / Job Title</label><input id="roleName" type="text" placeholder="e.g., Software Engineer Intern" /></div>
+      </div>
+      <div class="row">
+        <div><label for="hrEmail">HR Email (for draft)</label><input id="hrEmail" type="email" placeholder="e.g., hr@company.com" /></div>
+        <div><label for="experienceLevel">Level</label>
+          <select id="experienceLevel">
+            <option value="student">College Student / Fresher</option>
+            <option value="intern">Internship Applicant</option>
+            <option value="entry">Entry Level (0-2 years)</option>
+            <option value="experienced">Experienced</option>
+          </select>
+        </div>
+      </div>
+      <p id="statusLine" class="hint">Details auto-save as you type.</p>
+      <div class="actions">
+        <a class="btn btn-secondary" href="step8.html">← Back: Step 08</a>
+        <a class="btn btn-primary" href="step2.html">Next: Step 02 →</a>
+      </div>
+    </section>
+  </main>
+  <script src="app.js"></script>
+  <script>initCommon('step1');</script>
+</body>
+</html>

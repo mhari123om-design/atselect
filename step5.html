@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Step 05 — Revision Topics | AUTOATS-BY BRIGHT BROTHER'S OF BIT MESRA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="rainbow-bar"></div>
+  <header class="wrap">
+    <div class="nav">
+      <a class="brand" href="step8.html"><div class="logo">A</div><div><h1>AUTO<span>ATS</span></h1><p>BY BRIGHT BROTHER'S OF BIT MESRA</p></div></a>
+      <div class="nav-links"><a href="#" id="logoutBtn">Logout</a></div>
+    </div>
+    <div id="stepNav" class="step-nav"></div>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Step 05</div>
+      <h2>Important <span class="hl">Topics to Revise</span></h2>
+      <p class="lead">Topics are extracted from your resume and job description so you can revise what matters for this application.</p>
+    </section>
+    <section class="panel">
+      <div class="actions" style="margin-top:0;margin-bottom:12px">
+        <button class="btn btn-primary btn-small" id="genTopicsBtn" type="button">Generate Revision Topics</button>
+        <button class="btn btn-secondary btn-small" id="copyTopicsBtn" type="button">Copy</button>
+      </div>
+      <div id="topicsOut" class="list-box" style="min-height:220px"><span class="mini">Revision topics will appear here.</span></div>
+      <p id="statusLine" class="hint"></p>
+      <div class="actions">
+        <a class="btn btn-secondary" href="step4.html">← Back: Step 04</a>
+        <a class="btn btn-primary" href="step7.html">Next: Step 07 →</a>
+      </div>
+    </section>
+  </main>
+  <script src="app.js"></script>
+  <script>
+    initCommon('step5');
+    const st=getState();
+    if(st.topicsHtml) $('topicsOut').innerHTML = st.topicsHtml;
+    $('genTopicsBtn').addEventListener('click', ()=>{
+      const d=getFormData(); const st=getState(); const r=generateTopics(d, st.analysis, st.resumeText||'', st.jdText||'');
+      $('topicsOut').innerHTML=r.html; saveState({topics:r.text, topicsHtml:r.html}); setStatus('Revision topics generated.');
+    });
+    $('copyTopicsBtn').addEventListener('click', ()=>copyText(getState().topics||''));
+  </script>
+</body>
+</html>

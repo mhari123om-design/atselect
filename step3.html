@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Step 03 — ATS Result | AUTOATS-BY BRIGHT BROTHER'S OF BIT MESRA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="rainbow-bar"></div>
+  <header class="wrap">
+    <div class="nav">
+      <a class="brand" href="step8.html"><div class="logo">A</div><div><h1>AUTO<span>ATS</span></h1><p>BY BRIGHT BROTHER'S OF BIT MESRA</p></div></a>
+      <div class="nav-links"><a href="#" id="logoutBtn">Logout</a></div>
+    </div>
+    <div id="stepNav" class="step-nav"></div>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Step 03</div>
+      <h2>ATS Scan <span class="hl">Result</span></h2>
+      <p class="lead">Your resume score, keyword match, section checks, and improvement suggestions.</p>
+    </section>
+
+    <section class="panel">
+      <div class="score-wrap">
+        <div>
+          <div class="ring" id="scoreRing" style="--score:0;--ring-color:#f6c453;">
+            <div class="ring-inner"><div><div class="num" id="scoreNum">0</div><div class="lbl">ATS Score / 100</div></div></div>
+          </div>
+        </div>
+        <div>
+          <div id="verdict" class="verdict mid">No analysis yet.</div>
+          <div id="verdictText" class="mini" style="line-height:1.75">Go to Step 02 and click “Analyze Resume”.</div>
+          <div class="meta-grid">
+            <div class="meta"><div class="k">Keyword Match</div><div class="v" id="mKeywords">0%</div></div>
+            <div class="meta"><div class="k">Sections Found</div><div class="v" id="mSections">0/8</div></div>
+            <div class="meta"><div class="k">Resume Length</div><div class="v" id="mWords">0 words</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="two-col">
+        <div>
+          <div class="list-box" style="margin-bottom:16px">
+            <h4>Score Breakdown</h4>
+            <div class="progress-list">
+              <div class="p-item"><div class="p-top"><span>Keyword / JD match</span><span id="pKeywordVal">0%</span></div><div class="bar"><span id="pKeyword"></span></div></div>
+              <div class="p-item"><div class="p-top"><span>Core sections & structure</span><span id="pSectionVal">0%</span></div><div class="bar"><span id="pSection"></span></div></div>
+              <div class="p-item"><div class="p-top"><span>Contact & basics</span><span id="pContactVal">0%</span></div><div class="bar"><span id="pContact"></span></div></div>
+              <div class="p-item"><div class="p-top"><span>Impact & clarity</span><span id="pImpactVal">0%</span></div><div class="bar"><span id="pImpact"></span></div></div>
+            </div>
+          </div>
+          <div class="list-box"><h4>Section Check</h4><ul class="checklist" id="sectionChecklist"><li>Run an analysis to see section detection.</li></ul></div>
+        </div>
+        <div>
+          <div class="list-box" style="margin-bottom:16px"><h4>Matched Keywords / Skills</h4><div class="chips" id="matchedChips"><span class="mini">None yet.</span></div></div>
+          <div class="list-box"><h4>Missing / Suggested Keywords</h4><div class="chips" id="missingChips"><span class="mini">Add a job description to see missing keywords.</span></div></div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="list-box"><h4>ATS Fix Suggestions</h4><ul class="checklist" id="suggestionsList"><li>Suggestions will appear after analysis.</li></ul></div>
+      <p id="statusLine" class="hint"></p>
+      <div class="actions">
+        <a class="btn btn-secondary" href="step2.html">← Back: Step 02</a>
+        <a class="btn btn-primary" href="step4.html">Next: Step 04 →</a>
+      </div>
+    </section>
+  </main>
+  <script src="app.js"></script>
+  <script>
+    initCommon('step3');
+    const a = getState().analysis;
+    if (a) { renderAnalysis(a); setStatus('Loaded your latest ATS analysis.'); }
+    else { setStatus('No analysis found. Go to Step 02 and analyze a resume.', true); }
+  </script>
+</body>
+</html>

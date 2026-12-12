@@ -1,37 +1,24 @@
-# ATSELECT
+﻿# AUTOATS-BY BRIGHT BROTHER'S OF BIT MESRA
 
-**ATSELECT** is a free, browser-based ATS resume tester for college students (all colleges, departments, and streams).
+Free, global, multi-page ATS resume tester for all college students (any college, any department, any stream).
+
+## Flow (in order)
+- Step 08: Student Form + Google Form
+- Step 01: Student & Application Details
+- Step 02: Resume & JD Upload/Paste + ATS Scan
+- Step 03: ATS Result
+- Step 04: Cover Letter + HR Email Draft + ATS Correct Mode
+- Step 05: Revision Topics
+- Step 07: Download (TXT, MD, HTML, JSON, PDF, DOC, DOCX)
+- Step 06: Interview Prep (Last)
 
 ## Features
-- ATS resume scan & score (keyword match, sections, basics, impact)
-- Job-description keyword matching (matched/missing)
-- ATS Correct Mode (improved ATS-friendly resume draft)
-- Cover letter generator
-- HR email draft (mailto-ready)
-- Important revision topics based on resume/JD
-- Interview prep (common/recent question patterns)
-- 5-point student summary + Google Form embed
-- Downloads: TXT, MD, HTML, JSON, PDF, DOC, DOCX (no audio/video)
+- Login page (client-side demo gate)
+- ATS score, keyword match, missing keywords, section checks
+- Cover letter, HR email draft, corrected ATS resume draft
+- Auto-send email draft to resume email (EmailJS) / mailto fallback
+- Google Form embed
+- Global hosting via GitHub Pages
 
-## Run locally
-Open `index.html` in a browser.
-
-## Free global hosting (GitHub Pages)
-1. Push this repo to GitHub.
-2. In GitHub repo: **Settings → Pages**.
-3. Source: **Deploy from a branch**.
-4. Branch: `main` / `(root)`.
-5. Save. Your site will be published at `https://<username>.github.io/<repo>/`.
-
-## Automatic Email (EmailJS)
-The site includes an optional **EmailJS** integration for real automatic email sending (free tier available).
-1. Create an account at https://www.emailjs.com/
-2. Add an Email Service and an Email Template.
-3. In your template, use variables: `to_email`, `to_name`, `from_name`, `reply_to`, `subject`, `message`, `applicant_name`, `applicant_email`, `company`, `role`.
-4. Paste your **Public Key**, **Service ID**, and **Template ID** in the app's Email section and click **Save EmailJS Settings**.
-
-## Notes
-- Analysis runs in the browser (no backend required).
-- Google Form responses are collected by your Google Form.
-- `mailto:` works without setup; automatic sending works after EmailJS is configured.
-- ATS scores are guidance estimates; always review generated drafts before applying.
+## Live
+https://mhari123om-design.github.io/atselect/

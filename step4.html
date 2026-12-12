@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Step 04 — Cover/Email/Correct | AUTOATS-BY BRIGHT BROTHER'S OF BIT MESRA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+</head>
+<body>
+  <div class="rainbow-bar"></div>
+  <header class="wrap">
+    <div class="nav">
+      <a class="brand" href="step8.html"><div class="logo">A</div><div><h1>AUTO<span>ATS</span></h1><p>BY BRIGHT BROTHER'S OF BIT MESRA</p></div></a>
+      <div class="nav-links"><a href="#" id="logoutBtn">Logout</a></div>
+    </div>
+    <div id="stepNav" class="step-nav"></div>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Step 04</div>
+      <h2>Cover Letter, HR Email & <span class="hl">ATS Correct Mode</span></h2>
+      <p class="lead">Generate application-ready drafts based on your resume and job description.</p>
+    </section>
+
+    <section class="panel">
+      <div class="tabs">
+        <button class="tab active" data-tab="coverTab">Cover Letter</button>
+        <button class="tab" data-tab="emailTab">HR Email Draft</button>
+        <button class="tab" data-tab="correctTab">ATS Correct Mode</button>
+      </div>
+
+      <div id="coverTab" class="tab-panel active">
+        <div class="actions" style="margin-top:0;margin-bottom:12px">
+          <button class="btn btn-primary btn-small" id="genCoverBtn" type="button">Generate Cover Letter</button>
+          <button class="btn btn-secondary btn-small" id="copyCoverBtn" type="button">Copy</button>
+        </div>
+        <textarea id="coverLetterOut" class="output" placeholder="Your cover letter will appear here..."></textarea>
+      </div>
+
+      <div id="emailTab" class="tab-panel">
+        <div class="actions" style="margin-top:0;margin-bottom:12px">
+          <button class="btn btn-primary btn-small" id="genEmailBtn" type="button">Generate HR Email Draft</button>
+          <button class="btn btn-secondary btn-small" id="copyEmailBtn" type="button">Copy</button>
+          <a class="btn btn-good btn-small" id="mailtoBtn" href="#" target="_blank" rel="noopener">Open in Email App (mailto)</a>
+        </div>
+        <label for="emailSubject">Email subject</label>
+        <input id="emailSubject" type="text" placeholder="Subject will be generated..." />
+        <label for="emailBodyOut">Email body</label>
+        <textarea id="emailBodyOut" class="output" placeholder="Your HR email draft will appear here..."></textarea>
+        <div class="divider"></div>
+        <h4 style="margin:0 0 8px;color:#ffe8a3">Automatic Email Send (EmailJS)</h4>
+        <p class="hint" style="margin-top:0">Sends draft to the resume email (or HR/custom). For global no-setup use, owner can embed shared EmailJS config in code. Recipient does not need verification.</p>
+        <div class="row3">
+          <div><label for="emailjsPublicKey">EmailJS Public Key</label><input id="emailjsPublicKey" type="text" placeholder="public key" /></div>
+          <div><label for="emailjsServiceId">Service ID</label><input id="emailjsServiceId" type="text" placeholder="service_xxx" /></div>
+          <div><label for="emailjsTemplateId">Template ID</label><input id="emailjsTemplateId" type="text" placeholder="template_xxx" /></div>
+        </div>
+        <div class="row">
+          <div><label for="sendToChoice">Send to</label>
+            <select id="sendToChoice">
+              <option value="student" selected>Resume Email (from form)</option>
+              <option value="hr">HR Email (from form)</option>
+              <option value="both">Both (HR + Resume Email)</option>
+              <option value="custom">Custom email</option>
+            </select>
+          </div>
+          <div><label for="customSendEmail">Custom email (if selected)</label><input id="customSendEmail" type="email" placeholder="custom@example.com" /></div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary btn-small" id="sendEmailBtn" type="button">Send Draft to Resume Email</button>
+          <button class="btn btn-secondary btn-small" id="saveEmailJsBtn" type="button">Save EmailJS Settings</button>
+        </div>
+        <label style="display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-weight:600;">
+          <input type="checkbox" id="autoSendOnGenerate" style="width:auto;margin-top:4px" />
+          <span>Auto-send draft to selected email when “Generate HR Email Draft” is clicked</span>
+        </label>
+        <p id="emailSendStatus" class="hint"></p>
+      </div>
+
+      <div id="correctTab" class="tab-panel">
+        <div class="actions" style="margin-top:0;margin-bottom:12px">
+          <button class="btn btn-primary btn-small" id="genCorrectBtn" type="button">Generate ATS-Corrected Resume Draft</button>
+          <button class="btn btn-secondary btn-small" id="copyCorrectBtn" type="button">Copy</button>
+        </div>
+        <div class="notice" style="margin-bottom:12px"><strong>ATS Correct Mode:</strong> Creates an improved, ATS-friendly resume draft using your details, resume text, and job description keywords. Review before using.</div>
+        <textarea id="correctedOut" class="output" placeholder="Your corrected ATS-friendly resume draft will appear here..."></textarea>
+      </div>
+
+      <p id="statusLine" class="hint"></p>
+      <div class="actions">
+        <a class="btn btn-secondary" href="step3.html">← Back: Step 03</a>
+        <a class="btn btn-primary" href="step5.html">Next: Step 05 →</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    initCommon('step4');
+    const s=getState();
+    if(s.coverLetter) $('coverLetterOut').value=s.coverLetter;
+    if(s.emailSubject) $('emailSubject').value=s.emailSubject;
+    if(s.emailBody) $('emailBodyOut').value=s.emailBody;
+    if(s.corrected) $('correctedOut').value=s.corrected;
+    const cfg=getEmailJsConfig();
+    $('emailjsPublicKey').value=cfg.publicKey||''; $('emailjsServiceId').value=cfg.serviceId||''; $('emailjsTemplateId').value=cfg.templateId||''; $('autoSendOnGenerate').checked=!!cfg.autoSendOnGenerate;
+
+    document.querySelectorAll('.tab').forEach(tab=>tab.addEventListener('click',()=>{
+      document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+      tab.classList.add('active'); document.getElementById(tab.dataset.tab).classList.add('active');
+    }));
+
+    function updateMailto(){ const d=getFormData(); const subject=$('emailSubject').value||''; const body=$('emailBodyOut').value||''; const to=d.hrEmail||''; $('mailtoBtn').href=`mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`; }
+
+    $('genCoverBtn').addEventListener('click', ()=>{ const d=getFormData(); const st=getState(); const v=generateCoverLetter(d, st.analysis, st.resumeText||''); $('coverLetterOut').value=v; saveState({coverLetter:v}); setStatus('Cover letter generated.'); });
+    $('copyCoverBtn').addEventListener('click', ()=>copyText($('coverLetterOut').value));
+
+    $('genEmailBtn').addEventListener('click', async ()=>{
+      const d=getFormData(); const st=getState(); const {subject,body}=generateEmailDraft(d, st.analysis, st.resumeText||'');
+      $('emailSubject').value=subject; $('emailBodyOut').value=body; saveState({emailSubject:subject,emailBody:body}); updateMailto(); setStatus('HR email draft generated.');
+      if($('autoSendOnGenerate').checked) await sendDraftEmail();
+    });
+    $('copyEmailBtn').addEventListener('click', ()=>copyText(`Subject: ${$('emailSubject').value}\n\n${$('emailBodyOut').value}`));
+    $('emailSubject').addEventListener('input', ()=>{ saveState({emailSubject:$('emailSubject').value}); updateMailto(); });
+    $('emailBodyOut').addEventListener('input', ()=>{ saveState({emailBody:$('emailBodyOut').value}); updateMailto(); });
+
+    $('saveEmailJsBtn').addEventListener('click', ()=>{ saveState({emailjsPublicKey:$('emailjsPublicKey').value.trim(), emailjsServiceId:$('emailjsServiceId').value.trim(), emailjsTemplateId:$('emailjsTemplateId').value.trim(), autoSendOnGenerate:$('autoSendOnGenerate').checked}); setEmailSendStatus('EmailJS settings saved in this browser.'); });
+    $('sendEmailBtn').addEventListener('click', async ()=>{ saveState({emailjsPublicKey:$('emailjsPublicKey').value.trim(), emailjsServiceId:$('emailjsServiceId').value.trim(), emailjsTemplateId:$('emailjsTemplateId').value.trim(), autoSendOnGenerate:$('autoSendOnGenerate').checked, emailSubject:$('emailSubject').value, emailBody:$('emailBodyOut').value}); await sendDraftEmail(); });
+
+    $('genCorrectBtn').addEventListener('click', ()=>{ const d=getFormData(); const st=getState(); const v=generateCorrectedResume(d, st.analysis, st.resumeText||''); $('correctedOut').value=v; saveState({corrected:v}); setStatus('ATS-corrected resume draft generated.'); });
+    $('copyCorrectBtn').addEventListener('click', ()=>copyText($('correctedOut').value));
+
+    updateMailto();
+  </script>
+</body>
+</html>

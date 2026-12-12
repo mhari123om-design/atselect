@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Step 08 — Student Form | AUTOATS-BY BRIGHT BROTHER'S OF BIT MESRA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="rainbow-bar"></div>
+  <header class="wrap">
+    <div class="nav">
+      <a class="brand" href="step8.html"><div class="logo">A</div><div><h1>AUTO<span>ATS</span></h1><p>BY BRIGHT BROTHER'S OF BIT MESRA</p></div></a>
+      <div class="nav-links"><a href="#" id="logoutBtn">Logout</a></div>
+    </div>
+    <div id="stepNav" class="step-nav"></div>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">✨ Global • Free • For All Students</div>
+      <h2>Step 08 — <span class="hl">Student Form</span> & Google Form</h2>
+      <p class="lead">Collect the basic 5-point resume details and connect your Google Form. This is the first step in the AUTOATS flow.</p>
+    </section>
+
+    <section class="panel gold">
+      <div class="section-tag">Step 08</div>
+      <h3>5-Point Student Summary (Auto-filled from your details)</h3>
+      <p class="sub">These 5 points are used across the app: Name, Email, College, Department/Stream, Target Company/Role.</p>
+      <div class="list-box">
+        <table class="simple">
+          <tr><td>Name</td><td id="fpName">—</td></tr>
+          <tr><td>Email</td><td id="fpEmail">—</td></tr>
+          <tr><td>College</td><td id="fpCollege">—</td></tr>
+          <tr><td>Department / Stream</td><td id="fpDept">—</td></tr>
+          <tr><td>Target Company / Role</td><td id="fpTarget">—</td></tr>
+        </table>
+        <div class="actions">
+          <button class="btn btn-secondary btn-small" id="refreshSummaryBtn" type="button">Refresh Summary</button>
+          <button class="btn btn-secondary btn-small" id="copySummaryBtn" type="button">Copy Summary</button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <h3>Google Form (for your college/students)</h3>
+      <p class="sub">Paste your Google Form link to embed it here. Responses will be saved to your Google Form/Sheet.</p>
+      <label for="googleFormUrl">Google Form link (share link or embed URL)</label>
+      <input id="googleFormUrl" type="text" placeholder="https://docs.google.com/forms/..." />
+      <div class="actions">
+        <button class="btn btn-primary btn-small" id="loadFormBtn" type="button">Load Google Form</button>
+        <a class="btn btn-secondary btn-small" id="openFormBtn" href="#" target="_blank" rel="noopener">Open Form in New Tab</a>
+      </div>
+      <div id="formEmbedWrap" style="margin-top:16px;background:#140d28;border:1px solid #5a4a8a;border-radius:14px;min-height:420px;overflow:hidden;display:grid;place-items:center;padding:10px">
+        <div class="mini" style="text-align:center;padding:20px">No Google Form loaded yet. Paste your form link and click <strong>Load Google Form</strong>.</div>
+      </div>
+      <p id="statusLine" class="hint"></p>
+      <div class="actions"><a class="btn btn-primary" href="step1.html">Next: Step 01 →</a></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    initCommon('step8');
+    document.getElementById('refreshSummaryBtn').addEventListener('click', refreshSummary);
+    document.getElementById('copySummaryBtn').addEventListener('click', ()=>{
+      const d=getFormData();
+      copyText(`Name: ${d.name}\nEmail: ${d.email}\nCollege: ${d.college}\nDepartment/Stream: ${d.department} / ${d.stream}\nTarget Company/Role: ${d.company} / ${d.role}`);
+    });
+    function normalizeFormUrl(url){ const u=(url||'').trim(); if(!u) return ''; if(u.includes('docs.google.com/forms') && !u.includes('embedded=true')){ if(u.includes('/viewform')) return u.replace('/viewform','/viewform?embedded=true'); return u + (u.includes('?')?'&':'?') + 'embedded=true'; } return u; }
+    document.getElementById('loadFormBtn').addEventListener('click', ()=>{
+      const raw=document.getElementById('googleFormUrl').value.trim(); if(!raw){ setStatus('Paste a Google Form URL first.',true); return; }
+      const url=normalizeFormUrl(raw);
+      document.getElementById('formEmbedWrap').innerHTML = `<iframe src="${url.replace(/"/g,'&quot;')}" width="100%" height="640" frameborder="0" marginheight="0" marginwidth="0" style="background:#fff;border:0;border-radius:10px">Loading…</iframe>`;
+      document.getElementById('openFormBtn').href = raw; saveState({googleFormUrl:raw}); setStatus('Google Form loaded.');
+    });
+    document.getElementById('openFormBtn').addEventListener('click',(e)=>{ const raw=document.getElementById('googleFormUrl').value.trim(); if(!raw){ e.preventDefault(); setStatus('Paste a Google Form URL first.',true);} else { e.currentTarget.href=raw; } });
+    // auto-load saved form
+    const saved=getState().googleFormUrl; if(saved){ document.getElementById('googleFormUrl').value=saved; }
+  </script>
+</body>
+</html>
