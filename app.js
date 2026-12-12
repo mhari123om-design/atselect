@@ -17,8 +17,8 @@ function cleanText(s){ return (s||'').replace(/\r/g,'').replace(/[ \t]+/g,' ').r
 function words(s){ return cleanText(s).split(/\s+/).filter(Boolean); }
 function lower(s){ return (s||'').toLowerCase(); }
 function unique(arr){ return [...new Set(arr.filter(Boolean))]; }
-function setStatus(msg, isError=false){ const el=$('statusLine'); if(!el) return; el.textContent=msg; el.style.color=isError?'#ffb3b3':'#a9c6ea'; }
-function setEmailSendStatus(msg,isError=false){ const el=$('emailSendStatus'); if(!el) return; el.textContent=msg; el.style.color=isError?'#ffb3b3':'#8ef0b8'; }
+function setStatus(msg, isError=false){ const el=$('statusLine'); if(!el) return; el.textContent=msg; el.style.color=isError?'#d21f0f':'#5d6d82'; }
+function setEmailSendStatus(msg,isError=false){ const el=$('emailSendStatus'); if(!el) return; el.textContent=msg; el.style.color=isError?'#d21f0f':'#1a8a4a'; }
 
 function getFormData(){
   const s=getState();

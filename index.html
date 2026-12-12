@@ -63,10 +63,10 @@
       const name = nameEl.value.trim();
       const email = emailEl.value.trim();
       const pass = passEl.value.trim();
-      if (!name || !email || !pass) { msg.textContent = 'Please fill name, email, and password.'; msg.style.color = '#ffb3bd'; return; }
+      if (!name || !email || !pass) { msg.textContent = 'Please fill name, email, and password.'; msg.style.color = '#d21f0f'; return; }
       if (email.toLowerCase() !== DEFAULT_LOGIN.email || pass !== DEFAULT_LOGIN.pass) {
         msg.textContent = 'Invalid email or password. Use the default demo login shown above.';
-        msg.style.color = '#ffb3bd';
+        msg.style.color = '#d21f0f';
         return;
       }
       localStorage.setItem('autoats_user', JSON.stringify({name, email}));
