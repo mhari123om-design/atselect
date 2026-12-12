@@ -261,14 +261,14 @@ function initNav(active){
   const nav=$('stepNav'); if(!nav) return;
   // Requested order: step-08, step-01, step-02, step 3, step-04, step-05, step-07, step-06 and last
   const items=[
-    {href:'step8.html',id:'step8',label:'Step 08: Student Form'},
-    {href:'step1.html',id:'step1',label:'Step 01: Details'},
-    {href:'step2.html',id:'step2',label:'Step 02: Resume & JD'},
-    {href:'step3.html',id:'step3',label:'Step 03: ATS Result'},
-    {href:'step4.html',id:'step4',label:'Step 04: Cover/Email/Correct'},
-    {href:'step5.html',id:'step5',label:'Step 05: Revision Topics'},
-    {href:'step7.html',id:'step7',label:'Step 07: Download'},
-    {href:'step6.html',id:'step6',label:'Step 06: Interview Prep (Last)'}
+    {href:'step8.html',id:'step8',label:'Student Form'},
+    {href:'step1.html',id:'step1',label:'Details'},
+    {href:'step2.html',id:'step2',label:'Resume & JD'},
+    {href:'step3.html',id:'step3',label:'ATS Result'},
+    {href:'step4.html',id:'step4',label:'Cover / Email / Correct'},
+    {href:'step5.html',id:'step5',label:'Revision Topics'},
+    {href:'step7.html',id:'step7',label:'Download'},
+    {href:'step6.html',id:'step6',label:'Interview Prep'}
   ];
   nav.innerHTML = items.map(it=>`<a href="${it.href}" class="${active===it.id?'active':''}">${it.label}</a>`).join('');
 }

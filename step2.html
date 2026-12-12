@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Step 02 — Resume & JD | AUTOATS-BY BRIGHT BROTHER'S OF BIT MESRA</title>
+  <title>Resume & JD | AUTOATS-BY BRIGHT BROTHER'S OF BIT MESRA</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -22,13 +22,11 @@
   </header>
   <main class="wrap">
     <section class="hero">
-      <div class="eyebrow">Step 02</div>
       <h2>Upload Resume & <span class="hl">Job Description</span></h2>
       <p class="lead">Upload your resume (PDF/DOCX/TXT) or paste text. Add the job description for accurate ATS matching.</p>
     </section>
 
     <section class="panel">
-      <div class="section-tag">Step 02</div>
       <h3>Resume & JD Input</h3>
       <label for="resumeFile">Resume file (PDF, DOCX, TXT)</label>
       <div class="file-box">
@@ -50,8 +48,8 @@
 
       <div class="actions">
         <button class="btn btn-primary" id="analyzeBtn" type="button">Analyze Resume (ATS Scan)</button>
-        <a class="btn btn-secondary" href="step1.html">← Back: Step 01</a>
-        <a class="btn btn-primary" href="step3.html" id="goResultBtn">Next: Step 03 →</a>
+        <a class="btn btn-secondary" href="step1.html">← Back</a>
+        <a class="btn btn-primary" href="step3.html" id="goResultBtn">Next →</a>
       </div>
       <p id="statusLine" class="hint"></p>
     </section>
@@ -75,7 +73,7 @@
       if(!resumeText){ setStatus('Please paste resume text or extract it from a file first.', true); return; }
       const analysis=analyzeResume(resumeText,jdText);
       saveState({resumeText, jdText, analysis});
-      setStatus('Analysis complete. Open Step 03 to see results.');
+      setStatus('Analysis complete. Open the ATS Result page to see results.');
       window.location.href='step3.html';
     });
     document.getElementById('sampleBtn').addEventListener('click', ()=>{
