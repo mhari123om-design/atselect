@@ -80,6 +80,21 @@
     </section>
 
     <section class="panel">
+      <div class="section-tag">Account &amp; Security</div>
+      <h3>Login &amp; Recovery</h3>
+      <p class="sub">Your login email is fixed. Add a recovery mobile number so you can verify and reset your password with either email or mobile.</p>
+      <div class="row">
+        <div><label for="accountEmail">Login email</label><input id="accountEmail" type="email" readonly /></div>
+        <div><label for="recoveryPhone">Recovery mobile</label><input id="recoveryPhone" type="tel" inputmode="numeric" placeholder="e.g., 9876543210" /></div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-secondary btn-small" id="saveRecoveryBtn" type="button">Save recovery mobile</button>
+        <a class="btn btn-secondary btn-small" href="reset.html">🔐 Change password</a>
+      </div>
+      <p id="accountMsg" class="hint"></p>
+    </section>
+
+    <section class="panel">
       <h3>Your 5-Point Summary</h3>
       <p class="sub">These 5 points are used across the app: Name, Email, College, Department/Stream, Target Company/Role.</p>
       <div class="list-box">
@@ -190,6 +205,31 @@
     document.getElementById('copySummaryBtn').addEventListener('click', () => {
       const d = getFormData();
       copyText('Name: ' + d.name + '\nEmail: ' + d.email + '\nCollege: ' + d.college + '\nDepartment/Stream: ' + d.department + ' / ' + d.stream + '\nTarget Company/Role: ' + d.company + ' / ' + d.role);
+    });
+
+    // Account & recovery mobile
+    const account = loadAccount();
+    document.getElementById('accountEmail').value = account.email;
+    document.getElementById('recoveryPhone').value = account.phone ? formatPhone(account.phone) : '';
+    document.getElementById('saveRecoveryBtn').addEventListener('click', () => {
+      const msg = document.getElementById('accountMsg');
+      const raw = document.getElementById('recoveryPhone').value.trim();
+      if (!raw) {
+        saveAccount({ phone: '' });
+        msg.style.color = '#5d6d82';
+        msg.textContent = 'Recovery mobile removed. You can still reset your password using your login email.';
+        return;
+      }
+      const digits = normalizePhone(raw);
+      if (digits.length !== 10) {
+        msg.style.color = '#d21f0f';
+        msg.textContent = 'Enter a valid 10-digit mobile number.';
+        return;
+      }
+      saveAccount({ phone: digits });
+      document.getElementById('recoveryPhone').value = formatPhone(digits);
+      msg.style.color = '#1a8a4a';
+      msg.textContent = '✅ Recovery mobile saved. Password reset ab email ya is mobile se verify ho sakta hai.';
     });
   </script>
 </body>

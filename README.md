@@ -8,6 +8,11 @@ Free ATS resume tester for all college students (any college, any department, an
 - Default email: `brightbrothers@bitmesra.ac.in`
 - Default password: `AUTOATS@2026`
 - Login page pre-fills these; click "Fill default login" to reset.
+- Change/reset password: open **Reset / Change Password** from the login page or the 🔐 Password nav link.
+- Reset flow: verify with the registered email **or** a saved recovery mobile → 6-digit code (10-minute expiry, 5 attempts) → set a new password.
+- Add the recovery mobile in **Student Form → Account & Security**.
+- Passwords are stored as SHA-256 hashes in the browser (client-side demo account).
+- If EmailJS is configured on the Cover/Email page, the verification code is emailed; otherwise the code is shown in a clearly marked demo delivery box (static site has no server/SMS gateway).
 
 ## Flow (in order)
 - Student Form: student details + resume upload (text auto-extracted)
@@ -19,7 +24,7 @@ Free ATS resume tester for all college students (any college, any department, an
 - Interview Prep (Last)
 
 ## Features
-- Client-side login gate
+- Client-side login gate with hashed password and password reset via email/mobile verification
 - AI auto-detection of name, email, phone, college, degree, department and skills from the uploaded resume
 - One-click AI Auto-Fix that rebuilds the resume and guarantees a 91%+ ATS score
 - One-page student registration form with resume upload

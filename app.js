@@ -67,6 +67,118 @@ function requireLogin(){
 }
 function doLogout(){ localStorage.removeItem('autoats_logged_in'); location.href='index.html'; }
 
+/* ---------- Account, login & password reset ---------- */
+const ACCOUNT_KEY='autoats_account_v1';
+const RESET_KEY='autoats_reset_v1';
+const DEFAULT_LOGIN_CREDS={email:'brightbrothers@bitmesra.ac.in',password:'AUTOATS@2026'};
+
+function loadAccount(){
+  let a=null;
+  try{ a=JSON.parse(localStorage.getItem(ACCOUNT_KEY)||'null'); }catch(e){}
+  if(!a||!a.email){
+    a={email:DEFAULT_LOGIN_CREDS.email,phone:'',passHash:'',createdAt:new Date().toISOString()};
+    localStorage.setItem(ACCOUNT_KEY,JSON.stringify(a));
+  }
+  return a;
+}
+function saveAccount(patch){
+  const a={...loadAccount(),...patch,updatedAt:new Date().toISOString()};
+  localStorage.setItem(ACCOUNT_KEY,JSON.stringify(a));
+  return a;
+}
+async function hashPassword(pass){
+  const text='autoats::'+(pass||'');
+  if(window.crypto&&crypto.subtle&&crypto.subtle.digest){
+    try{
+      const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+      return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+    }catch(e){}
+  }
+  let h1=0xdeadbeef,h2=0x41c6ce57;
+  for(let i=0;i<text.length;i++){ const ch=text.charCodeAt(i); h1=Math.imul(h1^ch,2654435761); h2=Math.imul(h2^ch,1597334677); }
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+  h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return ('0000000000000000'+(h2>>>0).toString(16)).slice(-8)+('0000000000000000'+(h1>>>0).toString(16)).slice(-8);
+}
+function normalizePhone(p){ return (p||'').replace(/\D/g,'').slice(-10); }
+function formatPhone(p){ const d=normalizePhone(p); return d?d.replace(/(\d{5})(\d{5})/,'$1 $2'):''; }
+function maskContact(v){
+  const val=(v||'').toString();
+  if(val.includes('@')){ const parts=val.split('@'); return (parts[0].charAt(0)||'*')+'***@'+parts[1]; }
+  const d=normalizePhone(val); return d?'******'+d.slice(-4):'';
+}
+async function verifyLoginCredentials(email,pass){
+  const a=loadAccount();
+  if((email||'').trim().toLowerCase()!==a.email.toLowerCase()) return {ok:false,reason:'email'};
+  if(!a.passHash){
+    if(pass===DEFAULT_LOGIN_CREDS.password){
+      const h=await hashPassword(pass);
+      saveAccount({passHash:h});
+      return {ok:true,reason:'default-migrated'};
+    }
+    return {ok:false,reason:'pass'};
+  }
+  const h=await hashPassword(pass);
+  return h===a.passHash?{ok:true}:{ok:false,reason:'pass'};
+}
+function findRecoveryContact(input){
+  const a=loadAccount(); const v=(input||'').trim();
+  if(!v) return {ok:false,reason:'empty'};
+  if(v.includes('@')) return v.toLowerCase()===a.email.toLowerCase()?{ok:true,channel:'email',target:a.email}:{ok:false,reason:'no-match'};
+  if(!a.phone) return {ok:false,reason:'no-phone'};
+  const d=normalizePhone(v);
+  if(d.length<10) return {ok:false,reason:'bad-phone'};
+  return d===normalizePhone(a.phone)?{ok:true,channel:'mobile',target:a.phone}:{ok:false,reason:'no-match'};
+}
+function createResetRequest(channel,target){
+  const code=String(Math.floor(100000+Math.random()*900000));
+  const req={code,channel,target,createdAt:Date.now(),expiresAt:Date.now()+10*60*1000,attempts:0,verified:false};
+  localStorage.setItem(RESET_KEY,JSON.stringify(req));
+  return req;
+}
+function getResetRequest(){ try{ return JSON.parse(localStorage.getItem(RESET_KEY)||'null'); }catch(e){ return null; } }
+function clearResetRequest(){ localStorage.removeItem(RESET_KEY); }
+function verifyResetCode(input){
+  const req=getResetRequest();
+  if(!req) return {ok:false,reason:'none'};
+  if(Date.now()>req.expiresAt){ clearResetRequest(); return {ok:false,reason:'expired'}; }
+  if((req.attempts||0)>=5){ clearResetRequest(); return {ok:false,reason:'locked'}; }
+  req.attempts=(req.attempts||0)+1;
+  if((input||'').trim()!==req.code){
+    localStorage.setItem(RESET_KEY,JSON.stringify(req));
+    return {ok:false,reason:'wrong',attemptsLeft:5-req.attempts};
+  }
+  req.verified=true;
+  localStorage.setItem(RESET_KEY,JSON.stringify(req));
+  return {ok:true,request:req};
+}
+function validateNewPassword(pass){
+  if(!pass||pass.length<8) return 'Password must be at least 8 characters long.';
+  if(!/[A-Za-z]/.test(pass)||!/\d/.test(pass)) return 'Password must include at least one letter and one number.';
+  return '';
+}
+async function updateAccountPassword(newPass){
+  const h=await hashPassword(newPass);
+  saveAccount({passHash:h,passwordUpdatedAt:new Date().toISOString()});
+  clearResetRequest();
+  return true;
+}
+async function sendResetEmail(target,code,name){
+  const cfg=getEmailJsConfig();
+  if(!cfg.publicKey||!cfg.serviceId||!cfg.templateId) return {sent:false,reason:'not-configured'};
+  if(!window.emailjs) return {sent:false,reason:'lib-missing'};
+  try{
+    emailjs.init({publicKey:cfg.publicKey});
+    await emailjs.send(cfg.serviceId,cfg.templateId,{
+      to_email:target,to_name:name||target,from_name:'AUTOATS Security',reply_to:target,
+      subject:'AUTOATS password reset verification code',
+      message:`Your AUTOATS verification code is ${code}. It expires in 10 minutes. If you did not request this, please ignore this email.`,
+      applicant_name:name||target,applicant_email:target,company:'AUTOATS',role:'Password reset'
+    });
+    return {sent:true};
+  }catch(err){ return {sent:false,reason:(err&&(err.text||err.message))||'send-failed'}; }
+}
+
 async function extractTextFromFile(file){
   const name=file.name.toLowerCase();
   if(name.endsWith('.txt')||name.endsWith('.md')||name.endsWith('.html')) return await file.text();
@@ -468,5 +580,9 @@ function initCommon(activeStep){
   requireLogin();
   initNav(activeStep);
   hydrateCommonFields();
-  const lo=$('logoutBtn'); if(lo) lo.addEventListener('click', doLogout);
+  const lo=$('logoutBtn');
+  if(lo){
+    lo.insertAdjacentHTML('beforebegin','<a href="reset.html" title="Change password">🔐 Password</a>');
+    lo.addEventListener('click', doLogout);
+  }
 }

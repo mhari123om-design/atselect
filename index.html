@@ -19,11 +19,12 @@
       <p class="sub" style="margin-bottom:8px"><strong>BY BRIGHT BROTHER'S OF BIT MESRA</strong></p>
       <p class="sub">Free ATS resume tester for all college students (any college, any department, any stream). Login to continue.</p>
 
-      <div class="demo-cred">
+      <div class="demo-cred" id="demoCred">
         <strong>Default demo login</strong>
-        <div>Email: <code>brightbrothers@bitmesra.ac.in</code></div>
-        <div>Password: <code>AUTOATS@2026</code></div>
+        <div>Email: <code id="demoEmail">brightbrothers@bitmesra.ac.in</code></div>
+        <div id="demoPassRow">Password: <code id="demoPass">AUTOATS@2026</code></div>
         <button class="btn btn-secondary btn-small" id="fillDemoBtn" type="button">Fill default login</button>
+        <p id="demoChangedNote" class="small-note hidden" style="margin:8px 0 0">You have set a custom password. Use your new password to log in, or reset it below.</p>
       </div>
 
       <label for="loginName">Your Name</label>
@@ -32,53 +33,76 @@
       <label for="loginEmail">Email</label>
       <input id="loginEmail" type="email" placeholder="Enter your email" />
 
-      <label for="loginPass">Password (demo login)</label>
+      <label for="loginPass">Password</label>
       <input id="loginPass" type="password" placeholder="Enter password" />
 
       <div class="actions">
         <button class="btn btn-primary" id="loginBtn" type="button">Login / Enter AUTOATS</button>
       </div>
       <p id="loginMsg" class="small-note"></p>
+      <p class="small-note">Forgot your password? <a href="reset.html"><strong>Reset / change password</strong></a> — verify with your registered email or recovery mobile.</p>
       <p class="small-note">Demo note: This is a client-side login for easy access. For real account security, connect a backend auth provider later.</p>
     </div>
   </div>
 
   <footer class="wrap"><p class="ai-note">⚡ This project is <strong>fully AI-generated</strong> — and <strong>fully functional</strong>. Made for BIT Mesra students.</p></footer>
+  <script src="app.js"></script>
   <script>
-    const DEFAULT_LOGIN = { email: 'brightbrothers@bitmesra.ac.in', pass: 'AUTOATS@2026' };
+    const account = loadAccount();
     const nameEl = document.getElementById('loginName');
     const emailEl = document.getElementById('loginEmail');
     const passEl = document.getElementById('loginPass');
     const msg = document.getElementById('loginMsg');
+    const loginBtn = document.getElementById('loginBtn');
     const saved = JSON.parse(localStorage.getItem('autoats_user') || '{}');
+    const hasCustomPassword = !!account.passHash;
+
+    document.getElementById('demoEmail').textContent = account.email;
     nameEl.value = saved.name || "Bright Brother's";
-    emailEl.value = saved.email || DEFAULT_LOGIN.email;
-    passEl.value = DEFAULT_LOGIN.pass;
+    emailEl.value = saved.email || account.email;
+    if (hasCustomPassword) {
+      document.getElementById('demoPassRow').classList.add('hidden');
+      document.getElementById('demoChangedNote').classList.remove('hidden');
+      document.getElementById('fillDemoBtn').textContent = 'Fill login email';
+    } else {
+      passEl.value = DEFAULT_LOGIN_CREDS.password;
+    }
+
     document.getElementById('fillDemoBtn').addEventListener('click', () => {
       nameEl.value = saved.name || "Bright Brother's";
-      emailEl.value = DEFAULT_LOGIN.email;
-      passEl.value = DEFAULT_LOGIN.pass;
-      msg.textContent = '';
+      emailEl.value = account.email;
+      passEl.value = hasCustomPassword ? '' : DEFAULT_LOGIN_CREDS.password;
+      msg.textContent = hasCustomPassword ? 'Login email filled. Enter your current password.' : '';
+      msg.style.color = '#5d6d82';
     });
-    document.getElementById('loginBtn').addEventListener('click', () => {
+
+    async function doLogin() {
       const name = nameEl.value.trim();
       const email = emailEl.value.trim();
       const pass = passEl.value.trim();
       if (!name || !email || !pass) { msg.textContent = 'Please fill name, email, and password.'; msg.style.color = '#d21f0f'; return; }
-      if (email.toLowerCase() !== DEFAULT_LOGIN.email || pass !== DEFAULT_LOGIN.pass) {
-        msg.textContent = 'Invalid email or password. Use the default demo login shown above.';
+      loginBtn.disabled = true; loginBtn.textContent = 'Checking...';
+      const result = await verifyLoginCredentials(email, pass);
+      loginBtn.disabled = false; loginBtn.textContent = 'Login / Enter AUTOATS';
+      if (!result.ok) {
+        msg.textContent = result.reason === 'email'
+          ? 'This email is not the registered login. Use ' + account.email + ' or reset your password.'
+          : 'Incorrect password. Try again, or use the reset / change password link below.';
         msg.style.color = '#d21f0f';
         return;
       }
-      localStorage.setItem('autoats_user', JSON.stringify({name, email}));
+      localStorage.setItem('autoats_user', JSON.stringify({ name, email: account.email }));
       localStorage.setItem('autoats_logged_in', '1');
-      // prefill form fields
       const st = JSON.parse(localStorage.getItem('autoats_state_v1') || '{}');
       st.studentName = st.studentName || name;
-      st.studentEmail = st.studentEmail || email;
+      st.studentEmail = st.studentEmail || account.email;
       localStorage.setItem('autoats_state_v1', JSON.stringify(st));
+      msg.textContent = 'Login successful. Opening AUTOATS...';
+      msg.style.color = '#1a8a4a';
       location.href = 'step8.html';
-    });
+    }
+    loginBtn.addEventListener('click', doLogin);
+    passEl.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
   </script>
 </body>
 </html>

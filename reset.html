@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reset Password | AUTOATS-BY BRIGHT BROTHER'S OF BIT MESRA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="rainbow-bar"></div>
+  <header class="wrap">
+    <div class="nav">
+      <a class="brand" href="index.html"><div class="logo">BIT</div><div><h1>AUTO<span>ATS</span></h1><p>BY BRIGHT BROTHER'S OF BIT MESRA</p></div></a>
+      <div class="nav-links"><a href="step8.html" id="backToApp" class="hidden">← Back to App</a><a href="index.html">← Login</a></div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <h2>Reset / Change <span class="hl">Password</span></h2>
+      <p class="lead">Verify with your registered email or recovery mobile, then set a new password. Your login email stays the same.</p>
+    </section>
+
+    <section class="panel reset-panel">
+      <div class="reset-steps">
+        <div class="reset-step active" id="stepDot1"><span>1</span> Verify contact</div>
+        <div class="reset-step" id="stepDot2"><span>2</span> Enter code</div>
+        <div class="reset-step" id="stepDot3"><span>3</span> New password</div>
+      </div>
+
+      <div id="resetStage1" class="reset-stage">
+        <div class="notice">
+          <strong>Registered login:</strong> <span id="registeredEmail">—</span>
+          <br /><strong>Recovery mobile:</strong> <span id="registeredPhone">Not set</span>
+          <br /><span id="loggedInNote" class="mini hidden">You are logged in. After changing the password you will stay signed in.</span>
+        </div>
+        <label for="resetContact">Registered email or recovery mobile</label>
+        <input id="resetContact" type="text" placeholder="e.g., brightbrothers@bitmesra.ac.in or 9876543210" autocomplete="username" />
+        <div class="actions">
+          <button class="btn btn-primary" id="sendCodeBtn" type="button">📨 Send verification code</button>
+        </div>
+        <p id="resetMsg1" class="hint"></p>
+        <div id="demoCodeBox" class="demo-code hidden">
+          <strong>🧪 Demo delivery</strong>
+          <p>No live email/SMS provider is configured, so your verification code is shown here. In production the same code is sent to your email/mobile.</p>
+          <div class="demo-code-value" id="demoCodeValue">------</div>
+          <p class="mini">Tip: configure EmailJS on the Cover / Email page to receive real email codes.</p>
+        </div>
+      </div>
+
+      <div id="resetStage2" class="reset-stage hidden">
+        <p class="sub">A 6-digit code was generated for <strong id="codeTarget">—</strong>. It expires in <strong>10 minutes</strong>.</p>
+        <label for="resetCode">Verification code</label>
+        <input id="resetCode" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit code" autocomplete="one-time-code" />
+        <div class="actions">
+          <button class="btn btn-primary" id="verifyCodeBtn" type="button">✅ Verify code</button>
+          <button class="btn btn-secondary" id="resendCodeBtn" type="button">Resend code</button>
+          <button class="btn btn-secondary" id="changeContactBtn" type="button">Use another email/mobile</button>
+        </div>
+        <p id="resetMsg2" class="hint"></p>
+      </div>
+
+      <div id="resetStage3" class="reset-stage hidden">
+        <p class="sub">✅ Code verified for <strong id="verifiedTarget">—</strong>. Now set your new password.</p>
+        <label for="newPass">New password</label>
+        <input id="newPass" type="password" placeholder="At least 8 characters (letters + numbers)" autocomplete="new-password" />
+        <div class="pw-meter"><span id="pwBar"></span></div>
+        <p id="pwHint" class="mini" style="margin:4px 0 10px">Use 8+ characters with letters and numbers.</p>
+        <label for="confirmPass">Confirm new password</label>
+        <input id="confirmPass" type="password" placeholder="Re-enter the new password" autocomplete="new-password" />
+        <div class="actions">
+          <button class="btn btn-primary" id="savePassBtn" type="button">🔐 Save new password</button>
+        </div>
+        <p id="resetMsg3" class="hint"></p>
+      </div>
+
+      <div id="resetDone" class="reset-stage hidden">
+        <div class="reset-done-icon">🎉</div>
+        <h3>Password updated successfully</h3>
+        <p class="sub">Your new password is active. Use it the next time you log in.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="index.html">Go to Login →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap"><p class="ai-note">⚡ This project is <strong>fully AI-generated</strong> — and <strong>fully functional</strong>. Made for BIT Mesra students.</p></footer>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="app.js"></script>
+  <script>
+    const account = loadAccount();
+    const isLoggedIn = localStorage.getItem('autoats_logged_in') === '1';
+    const $id = (id) => document.getElementById(id);
+
+    $id('registeredEmail').textContent = account.email;
+    $id('registeredPhone').textContent = account.phone ? formatPhone(account.phone) : 'Not set (add it in Student Form → Account & Security)';
+    if (isLoggedIn) {
+      $id('loggedInNote').classList.remove('hidden');
+      $id('backToApp').classList.remove('hidden');
+      $id('resetContact').value = account.email;
+    }
+
+    const stages = {
+      1: $id('resetStage1'),
+      2: $id('resetStage2'),
+      3: $id('resetStage3'),
+      done: $id('resetDone')
+    };
+    function goStage(n) {
+      Object.values(stages).forEach(el => el.classList.add('hidden'));
+      (stages[n] || stages[1]).classList.remove('hidden');
+      [1, 2, 3].forEach(i => {
+        const dot = $id('stepDot' + i);
+        dot.classList.toggle('active', i === n);
+        dot.classList.toggle('done', (n === 'done') || (typeof n === 'number' && i < n));
+      });
+    }
+
+    function reasonMessage(reason) {
+      if (reason === 'no-phone') return 'No recovery mobile is saved yet. Verify with your login email, or log in and add a recovery mobile in Student Form → Account & Security.';
+      if (reason === 'bad-phone') return 'Enter a valid 10-digit mobile number.';
+      if (reason === 'no-match') return 'That email / mobile does not match the registered account.';
+      if (reason === 'empty') return 'Enter your registered email or recovery mobile.';
+      return 'Could not verify that contact. Please try again.';
+    }
+
+    function showDemoCode(target, delivery, channel) {
+      const box = $id('demoCodeBox');
+      const req = getResetRequest();
+      box.classList.remove('hidden');
+      $id('demoCodeValue').textContent = req ? req.code : '------';
+      box.querySelector('strong').textContent = channel === 'mobile' ? '🧪 Demo SMS delivery' : '🧪 Demo email delivery';
+      if (delivery && delivery.sent) {
+        box.classList.add('hidden');
+      } else if (delivery && delivery.reason && delivery.reason !== 'not-configured' && delivery.reason !== 'demo') {
+        box.querySelector('p').textContent = 'Email sending did not complete (' + delivery.reason + '). Your demo verification code is shown below so you can continue.';
+      } else {
+        box.querySelector('p').textContent = channel === 'mobile'
+          ? 'No SMS gateway is connected, so your verification code is shown here. In production the same code is sent to your mobile.'
+          : 'No live email provider is configured, so your verification code is shown here. In production the same code is sent to your email.';
+      }
+    }
+
+    async function dispatchCode(channel, target) {
+      const req = createResetRequest(channel, target);
+      let delivery = { sent: false, reason: 'demo' };
+      if (channel === 'email') {
+        const name = (getState().studentName || 'Student');
+        delivery = await sendResetEmail(target, req.code, name);
+      }
+      return { req, delivery };
+    }
+
+    $id('sendCodeBtn').addEventListener('click', async () => {
+      const contact = $id('resetContact').value.trim();
+      const found = findRecoveryContact(contact);
+      const msg = $id('resetMsg1');
+      msg.style.color = '#d21f0f';
+      if (!found.ok) { msg.textContent = reasonMessage(found.reason); return; }
+
+      const btn = $id('sendCodeBtn');
+      btn.disabled = true; btn.textContent = '⏳ Generating code...';
+      const { req, delivery } = await dispatchCode(found.channel, found.target);
+      btn.disabled = false; btn.textContent = '📨 Send verification code';
+
+      $id('codeTarget').textContent = maskContact(found.target);
+      showDemoCode(found.target, delivery, found.channel);
+      goStage(2);
+      msg.style.color = '#1a8a4a';
+      msg.textContent = delivery.sent
+        ? 'Verification code sent to ' + maskContact(found.target) + '. Check your inbox/spam.'
+        : 'Verification code generated. Use the demo code shown below.';
+      $id('resetMsg2').textContent = '';
+    });
+
+    $id('resendCodeBtn').addEventListener('click', async () => {
+      const req = getResetRequest();
+      if (!req) { goStage(1); return; }
+      const btn = $id('resendCodeBtn');
+      btn.disabled = true; btn.textContent = '⏳ Resending...';
+      const { delivery } = await dispatchCode(req.channel, req.target);
+      btn.disabled = false; btn.textContent = 'Resend code';
+      showDemoCode(req.target, delivery, req.channel);
+      const msg = $id('resetMsg2');
+      msg.style.color = delivery.sent ? '#1a8a4a' : '#5d6d82';
+      msg.textContent = delivery.sent
+        ? 'A new code was sent to ' + maskContact(req.target) + '.'
+        : 'New demo code generated below.';
+      $id('demoCodeBox').classList.remove('hidden');
+      $id('demoCodeValue').textContent = getResetRequest().code;
+    });
+
+    $id('changeContactBtn').addEventListener('click', () => {
+      $id('demoCodeBox').classList.add('hidden');
+      $id('resetMsg1').textContent = '';
+      $id('resetCode').value = '';
+      goStage(1);
+    });
+
+    $id('verifyCodeBtn').addEventListener('click', () => {
+      const msg = $id('resetMsg2');
+      const res = verifyResetCode($id('resetCode').value);
+      if (!res.ok) {
+        msg.style.color = '#d21f0f';
+        if (res.reason === 'wrong') msg.textContent = 'Incorrect code. ' + res.attemptsLeft + ' attempt(s) left. Use the demo code shown above if you cannot receive email/SMS.';
+        else if (res.reason === 'expired') { msg.textContent = 'Code expired. Send a new code.'; goStage(1); }
+        else if (res.reason === 'locked') { msg.textContent = 'Too many wrong attempts. Request a new code.'; goStage(1); }
+        else { msg.textContent = 'No active code found. Send a new code.'; goStage(1); }
+        return;
+      }
+      $id('verifiedTarget').textContent = maskContact(res.request.target);
+      $id('resetMsg3').textContent = '';
+      goStage(3);
+      $id('newPass').focus();
+    });
+
+    $id('resetCode').addEventListener('keydown', e => { if (e.key === 'Enter') $id('verifyCodeBtn').click(); });
+
+    function passwordScore(p) {
+      let score = 0;
+      if (!p) return 0;
+      if (p.length >= 8) score += 1;
+      if (p.length >= 12) score += 1;
+      if (/[A-Za-z]/.test(p) && /\d/.test(p)) score += 1;
+      if (/[^A-Za-z0-9]/.test(p)) score += 1;
+      if (/[A-Z]/.test(p) && /[a-z]/.test(p)) score += 1;
+      return Math.min(5, score);
+    }
+    $id('newPass').addEventListener('input', () => {
+      const score = passwordScore($id('newPass').value);
+      const bar = $id('pwBar');
+      bar.style.width = (score * 20) + '%';
+      bar.style.background = score <= 2 ? '#ff3115' : score <= 3 ? '#f1b405' : '#1a8a4a';
+      $id('pwHint').textContent = !$id('newPass').value ? 'Use 8+ characters with letters and numbers.'
+        : score <= 2 ? 'Weak — add more characters, numbers or symbols.'
+        : score <= 3 ? 'Okay — a longer password with a symbol is stronger.'
+        : 'Strong password ✅';
+    });
+
+    $id('savePassBtn').addEventListener('click', async () => {
+      const p1 = $id('newPass').value;
+      const p2 = $id('confirmPass').value;
+      const msg = $id('resetMsg3');
+      const req = getResetRequest();
+      if (!req || !req.verified) { msg.style.color = '#d21f0f'; msg.textContent = 'Please verify your email/mobile code again.'; goStage(1); return; }
+      const err = validateNewPassword(p1);
+      if (err) { msg.style.color = '#d21f0f'; msg.textContent = err; return; }
+      if (p1 !== p2) { msg.style.color = '#d21f0f'; msg.textContent = 'Passwords do not match.'; return; }
+      const btn = $id('savePassBtn');
+      btn.disabled = true; btn.textContent = '⏳ Saving...';
+      await updateAccountPassword(p1);
+      btn.disabled = false; btn.textContent = '🔐 Save new password';
+      goStage('done');
+      if (typeof burstConfetti === 'function') burstConfetti(70);
+    });
+
+    $id('newPass').addEventListener('keydown', e => { if (e.key === 'Enter') $id('confirmPass').focus(); });
+    $id('confirmPass').addEventListener('keydown', e => { if (e.key === 'Enter') $id('savePassBtn').click(); });
+
+    // Resume a verified session if the page was refreshed mid-flow.
+    const active = getResetRequest();
+    if (active && active.verified && Date.now() < active.expiresAt) {
+      $id('verifiedTarget').textContent = maskContact(active.target);
+      goStage(3);
+    } else {
+      goStage(1);
+    }
+  </script>
+</body>
+</html>
