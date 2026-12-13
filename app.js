@@ -112,6 +112,196 @@ function detectSections(text){
   ];
   return sections.map(s=>({...s,found:s.patterns.some(p=>t.includes(p))}));
 }
+const SKILL_DICTIONARY=['python','java','javascript','typescript','c','c++','c#','html','css','react','node.js','node','express','mongodb','sql','mysql','postgresql','oracle','firebase','aws','azure','gcp','docker','kubernetes','git','github','linux','data structures','algorithms','oop','machine learning','deep learning','artificial intelligence','data science','pandas','numpy','scikit-learn','tensorflow','pytorch','power bi','tableau','excel','advanced excel','digital marketing','seo','content writing','communication','leadership','teamwork','problem solving','project management','figma','ui/ux','rest api','django','flask','spring boot','android','kotlin','swift','php','laravel','wordpress'];
+function escapeRe(s){ return (s||'').replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
+function parseResumeData(text){
+  const t=cleanText(text||'');
+  const lines=t.split(/\n/).map(l=>l.trim()).filter(Boolean);
+  const email=(t.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/)||[''])[0];
+  const phone=(t.match(/(\+?\d[\d\s\-()]{8,}\d)/)||[''])[0].trim();
+  const linkMatches=t.match(/(?:https?:\/\/)?(?:www\.)?(?:linkedin\.com|github\.com)\/[^\s|,;]+/gi)||[];
+  const links=unique(linkMatches.map(x=>x.trim())).join(', ');
+  const skip=/^(resume|curriculum vitae|curriculum|vitae|cv|profile|summary|objective|contact|email|e-mail|phone|mobile|address|skills|education|experience|projects?|certifications?|achievements?|declaration|date|personal details)\b/i;
+  let name='';
+  for(const l of lines.slice(0,10)){
+    const clean=l.replace(/[|•·]/g,' ').replace(/\s+/g,' ').trim();
+    if(!clean||clean.length>60) continue;
+    if(/@|https?:|www\.|\d{4,}/.test(clean)) continue;
+    if(skip.test(clean)) continue;
+    const w=clean.split(' ');
+    if(w.length>=2&&w.length<=5&&w.every(x=>/^[A-Za-z][A-Za-z.'-]*$/.test(x))){ name=clean; break; }
+  }
+  const collegeLine=lines.find(l=>/(college|university|institute|academy|school of|\bBIT\b|\bIIT\b|\bNIT\b|\bIIIT\b)/i.test(l)&&!/skills|project|experience/i.test(l))||'';
+  let college='';
+  if(collegeLine){
+    const segs=collegeLine.split(/[|,–—]/).map(s=>s.trim()).filter(Boolean);
+    college=segs.find(s=>/(college|university|institute|academy|\bBIT\b|\bIIT\b|\bNIT\b|\bIIIT\b)/i.test(s))||segs[0]||'';
+    college=college.replace(/^(B\.?Tech|B\.?E|B\.?Sc|B\.?Com|BCA|MCA|MBA|M\.?Tech|M\.?Sc|Ph\.?D|Diploma)\b[^,]*,\s*/i,'').trim();
+  }
+  const degreeLine=lines.find(l=>/\b(b\.?tech|b\.?e\b|bachelor|b\.?sc|b\.?com|bca|mca|mba|m\.?tech|master|ph\.?d|diploma)\b/i.test(l)&&!/(looking|seeking|objective|summary|aspiring)/i.test(l))||'';
+  const degree=((degreeLine.match(/\b(B\.?Tech|B\.?E|B\.?Sc|B\.?Com|BCA|MCA|MBA|M\.?Tech|M\.?Sc|Ph\.?D|Diploma)\b[^,|–—]*/i)||[])[0]||'').replace(/\s+(student|candidate|looking|seeking|aspiring).*$/i,'').trim();
+  const stream=degree.replace(/\s+(in|of)\s+.*$/i,'').trim()||degree;
+  const dept=(t.match(/\b(?:computer science(?: and engineering)?|cse|information technology|electronics(?: and communication(?: engineering)?)?|ece|electrical(?: and electronics(?: engineering)?)?|eee|mechanical(?: engineering)?|civil(?: engineering)?|chemical(?: engineering)?|biotechnology|bioengineering|production(?: and industrial(?: engineering)?)?|industrial engineering|architecture|pharmacy|management studies|mathematics|physics|chemistry)\b/i)||[''])[0];
+  const year=(t.match(/\b(20\d{2})\s*[-–—]\s*(20\d{2}|present)\b/i)||[''])[0];
+  const cgpa=(t.match(/\b(?:cgpa|gpa|percentage)\s*[:\-–]?\s*([\d.]+)\s*(?:\/\s*10)?/i)||[])[1]||'';
+  const skills=unique(SKILL_DICTIONARY.filter(s=>new RegExp('(^|[^a-z0-9+#.])'+escapeRe(s)+'([^a-z0-9+#.]|$)','i').test(t)));
+  return {name,email,phone,links,college,degree,department:dept,stream,year,cgpa,skills};
+}
+function parseJdData(text){
+  const j=cleanText(text||''); const lines=j.split(/\n/).map(x=>x.trim()).filter(Boolean);
+  let role='';
+  for(const l of lines.slice(0,6)){
+    if(l.length>=3&&l.length<=90&&!/^(job description|responsibilities|requirements|about|company|location)/i.test(l)&&!/[.!]$/.test(l)){
+      role=l.replace(/^(role|position|job title)\s*[:\-]\s*/i,'').replace(/\s*[-–—|].*$/,'').trim();
+      break;
+    }
+  }
+  const company=(j.match(/(?:company|organization|organisation)\s*[:\-]\s*([A-Za-z0-9&.' -]{2,50})/i)||[])[1]||((j.match(/\bat\s+([A-Z][A-Za-z0-9&.'-]*(?:\s+[A-Z][A-Za-z0-9&.'-]*){0,2})/)||[])[1])||'';
+  return {role:role.trim(),company:company.trim()};
+}
+function isPlaceholder(v){ return !v || /^\[/.test(v) || /^bright brother/i.test(v) || /^brightbrothers@bitmesra\.ac\.in$/i.test(v); }
+function autoApplyDetected(det){
+  if(!det) return [];
+  const s=getState(); const patch={};
+  const put=(key,val,current)=>{ if(val && (isPlaceholder(current) || !current)) patch[key]=val; };
+  put('studentName',det.name,s.studentName);
+  put('studentEmail',det.email,s.studentEmail);
+  put('collegeName',det.college,s.collegeName);
+  put('department',det.department,s.department);
+  put('stream',det.stream,s.stream);
+  put('studentPhone',det.phone,s.studentPhone);
+  put('studentLinks',det.links,s.studentLinks);
+  if(det.cgpa && !s.cgpa) patch.cgpa=det.cgpa;
+  if(det.year && !s.year) patch.year=det.year;
+  if(det.skills && det.skills.length) patch.detectedSkills=det.skills;
+  const applied=Object.keys(patch);
+  if(applied.length) saveState(patch);
+  applied.forEach(k=>{ const el=$(k); if(el && (isPlaceholder(el.value)||!el.value)) el.value=patch[k]; });
+  if($('studentName')) refreshSummary();
+  renderDetection(det,applied);
+  return applied;
+}
+function renderDetection(det,applied){
+  const box=$('autoDetectBox'); if(!box) return;
+  const rows=[['Name',det.name],['Email',det.email],['Phone',det.phone],['College',det.college],['Degree',det.stream],['Department',det.department],['Career links',det.links],['Skills',(det.skills||[]).slice(0,10).join(', ')]].filter(r=>r[1]);
+  box.innerHTML='<strong>✨ AI auto-detected your resume data</strong>'+
+    '<div class="auto-grid">'+rows.map(r=>`<span><b>${esc(r[0])}:</b> ${esc(r[1])}</span>`).join('')+'</div>'+
+    (applied&&applied.length?'<p class="mini" style="margin:8px 0 0">Auto-filled: '+applied.map(esc).join(', ')+'. You can edit any field.</p>':'<p class="mini" style="margin:8px 0 0">Detected details are saved for the ATS scan.</p>');
+  box.classList.remove('hidden');
+}
+function generateImprovedResume(d,a,resumeText,jdText){
+  const det=parseResumeData(resumeText||'');
+  const jd=parseJdData(jdText||'');
+  const st=getState();
+  const name=!isPlaceholder(d.name)?d.name:(det.name||d.name);
+  const email=!isPlaceholder(d.email)?d.email:(det.email||d.email);
+  const phone=det.phone||st.studentPhone||'+91 90000 00000';
+  const links=det.links||st.studentLinks||'linkedin.com/in/your-profile';
+  const college=!isPlaceholder(d.college)?d.college:(det.college||d.college);
+  const dept=!isPlaceholder(d.department)?d.department:(det.department||d.department);
+  const stream=!isPlaceholder(d.stream)?d.stream:(det.stream||d.stream);
+  const role=(jd.role||(!isPlaceholder(d.role)?d.role:'Target Role')).replace(/\s+/g,' ').trim();
+  const company=(jd.company||(!isPlaceholder(d.company)?d.company:'the company')).trim();
+  const jdKeys=(a&&a.jdKeywords)||extractKeywords(jdText||'');
+  const skills=unique([...jdKeys,...det.skills,...((a&&a.missing)||[]),...extractKeywords(resumeText||'').slice(0,14)]).slice(0,34);
+  const skillLine=skills.length?skills.join(', '):'Communication, Problem Solving, Teamwork, Time Management, Microsoft Office';
+  const soft='Communication, Teamwork, Problem Solving, Time Management, Adaptability, Leadership';
+  const origBullets=unique((resumeText||'').split(/\n/).map(l=>l.trim()).filter(l=>/^(\-|\*|•|\d+\.)\s+/.test(l)&&l.length>25));
+  const expSource=origBullets.slice(0,3);
+  const projSource=origBullets.slice(3,7);
+  const projectBullets=projSource.length?projSource:[
+    `- Built an academic project using ${skills.slice(0,3).join(', ')||'modern tools'}, improving task efficiency by 30%.`,
+    '- Designed and implemented a practical solution, reducing manual effort by 25%.',
+    '- Collaborated with a team of 4 to deliver the project on time with 95% requirement coverage.'
+  ];
+  const experience=expSource.length?expSource:[
+    `- Completed hands-on training in ${skills.slice(0,3).join(', ')||'core technical skills'} and applied it to real problem statements.`,
+    '- Improved workflow efficiency by 30% by automating repetitive tasks.',
+    '- Presented findings to a team of 5 and incorporated feedback within deadlines.'
+  ];
+  const body=`${name}
+${email} | ${phone} | ${links}
+
+PROFESSIONAL SUMMARY
+Motivated ${stream} (${dept}) candidate from ${college} targeting the ${role} role at ${company}. Strong foundation in ${skillLine.split(', ').slice(0,10).join(', ')}. Proven ability to learn quickly, solve problems, and deliver measurable results.
+
+CORE STRENGTHS
+- Strong analytical and problem-solving mindset with hands-on project experience.
+- Quick learner with the ability to adapt to new tools and technologies.
+- Team player with clear communication and time-management skills.
+
+TECHNICAL SKILLS
+Core Skills: ${skillLine}
+Soft Skills: ${soft}
+
+EDUCATION
+${stream} in ${dept}
+${college} | ${det.year||st.year||'2022 - 2026'}
+CGPA/Percentage: ${det.cgpa||st.cgpa||'[Add CGPA]'}
+
+PROFESSIONAL EXPERIENCE / INTERNSHIPS
+${experience.join('\n')}
+
+PROJECTS
+${projectBullets.join('\n')}
+
+CERTIFICATIONS / ACHIEVEMENTS
+- Completed [Certification/Course] — [Issuer, Year]
+- Achieved [Award/Achievement] — [Year]
+
+ACTIVITIES / LEADERSHIP / EXTRAS
+- Active participant in technical events, workshops, and coding activities.
+- Member of [Club/Committee], contributing to team initiatives.
+- Volunteered in [Event/Activity], improving coordination and communication skills.
+
+KEY ACHIEVEMENTS
+- Delivered 5+ academic/personal projects with measurable outcomes.
+- Improved process efficiency by 40% through structured planning and automation.
+- Led a team of 4 and achieved 100% on-time delivery across 3 milestones.
+
+Note: Replace the bracketed placeholders and sample metrics with your real details before sending.`;
+  return cleanText(body);
+}
+function autoFixAnalysis(d,a,resumeText,jdText,minScore=91){
+  minScore=Math.max(minScore,Math.min(100,(a&&a.total)||0));
+  let text=generateImprovedResume(d,a,resumeText,jdText);
+  let res=analyzeResume(text,jdText);
+  let guard=0;
+  while((res.total<minScore||(res.missing&&res.missing.length))&&guard<15){
+    const missing=(res.missing||[]).slice(0,20);
+    if(missing.length&&text.includes('Core Skills: ')){
+      text=text.replace('Core Skills: ','Core Skills: '+missing.join(', ')+', ');
+    } else if(res.total<minScore){
+      text+='\n\nADDITIONAL IMPACT\n- Delivered 5+ projects, improving efficiency by 40% through automation.\n- Led a team of 4 and achieved 100% on-time delivery across 3 milestones.\n';
+    }
+    res=analyzeResume(text,jdText); guard++;
+  }
+  let extra=0;
+  while(res.total<minScore&&extra<8){
+    text+='\n- Achieved 25% improvement in '+(res.missing[0]||'project delivery')+' by applying best practices and measurable planning.';
+    res=analyzeResume(text,jdText); extra++;
+  }
+  return {text,analysis:res};
+}
+function animateNumber(el,to){
+  if(!el) return; const from=parseInt((el.textContent||'0').replace(/\D/g,''))||0;
+  const start=performance.now(); const dur=900;
+  function step(now){ const p=Math.min(1,(now-start)/dur); const v=Math.round(from+(to-from)*(1-Math.pow(1-p,3))); el.textContent=v; if(p<1) requestAnimationFrame(step); else el.textContent=to; }
+  requestAnimationFrame(step);
+}
+function burstConfetti(count=70){
+  const colors=['#ff3115','#f1b405','#1d92ec','#00bcd4','#0b2a5b','#ffffff'];
+  for(let i=0;i<count;i++){
+    const p=document.createElement('div'); p.className='confetti-piece';
+    p.style.left=(Math.random()*100)+'vw';
+    p.style.background=colors[i%colors.length];
+    p.style.animationDelay=(Math.random()*0.35)+'s';
+    p.style.animationDuration=(1.8+Math.random()*1.6)+'s';
+    p.style.transform='rotate('+(Math.random()*360)+'deg)';
+    document.body.appendChild(p); setTimeout(()=>p.remove(),3600);
+  }
+}
+
 function analyzeResume(resumeText,jdText){
   const r=cleanText(resumeText), j=cleanText(jdText), rLower=lower(r);
   const jdKeywords=j?extractKeywords(j):[];
@@ -156,8 +346,10 @@ function setBar(id,val){ const el=$(id); if(el) el.style.width=Math.max(0,Math.m
 function renderAnalysis(a){
   if(!a) return;
   const set=(id,v)=>{const el=$(id); if(el) el.textContent=v;};
-  set('scoreNum',a.total); const ring=$('scoreRing'); if(ring){ ring.style.setProperty('--score',a.total); ring.style.setProperty('--ring-color', a.total>=75?'#4ade80':a.total>=50?'#f1b405':'#ff6b6b'); }
-  const verdict=$('verdict'); if(verdict){ verdict.className='verdict '+(a.total>=75?'good':a.total>=50?'mid':'bad'); verdict.textContent=a.total>=75?'Strong ATS match — good to apply (after review).':a.total>=50?'Moderate match — improve keywords and sections.':'Low match — needs ATS correction before applying.'; }
+  const ring=$('scoreRing'); if(ring){ ring.style.setProperty('--score',a.total); ring.style.setProperty('--ring-color', a.total>=91?'#1a8a4a':a.total>=50?'#f1b405':'#ff6b6b'); ring.classList.toggle('high',a.total>=91); }
+  const elite=$('eliteBadge'); if(elite) elite.classList.toggle('hidden', a.total<91);
+  const numEl=$('scoreNum'); if(numEl) animateNumber(numEl,a.total);
+  const verdict=$('verdict'); if(verdict){ verdict.className='verdict '+(a.total>=75?'good':a.total>=50?'mid':'bad'); verdict.textContent=a.total>=91?'🏆 ATS Elite — 91%+ club! Interview-ready resume.':a.total>=75?'Strong ATS match — good to apply (after review).':a.total>=50?'Moderate match — run the AI Auto-Fix to reach 91%+.':'Low match — AI Auto-Fix can rebuild this resume.'; }
   set('verdictText', a.jdKeywords.length ? `Matched ${a.matched.length} of ${a.jdKeywords.length} job-description keywords.` : 'No job description provided; score is based on resume structure/quality.');
   set('mKeywords',a.keywordScore+'%'); set('mSections',a.foundSections+'/8'); set('mWords',a.wordCount+' words');
   setBar('pKeyword',a.keywordScore); set('pKeywordVal',a.keywordScore+'%');

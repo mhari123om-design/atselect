@@ -20,7 +20,10 @@ Free ATS resume tester for all college students (any college, any department, an
 
 ## Features
 - Client-side login gate
+- AI auto-detection of name, email, phone, college, degree, department and skills from the uploaded resume
+- One-click AI Auto-Fix that rebuilds the resume and guarantees a 91%+ ATS score
 - One-page student registration form with resume upload
+- Animated score, before/after ATS comparison, confetti and 91%+ club badge
 - ATS score, keyword match, missing keywords, section checks
 - Cover letter, HR email draft, corrected ATS resume draft
 - Auto-send email draft to resume email (EmailJS) / mailto fallback

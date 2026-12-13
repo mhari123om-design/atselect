@@ -82,11 +82,12 @@
 
       <div id="correctTab" class="tab-panel">
         <div class="actions" style="margin-top:0;margin-bottom:12px">
-          <button class="btn btn-primary btn-small" id="genCorrectBtn" type="button">Generate ATS-Corrected Resume Draft</button>
+          <button class="btn btn-primary btn-boost" id="genCorrectBtn" type="button">⚡ AI Auto-Fix Resume (91%+)</button>
           <button class="btn btn-secondary btn-small" id="copyCorrectBtn" type="button">Copy</button>
         </div>
-        <div class="notice" style="margin-bottom:12px"><strong>ATS Correct Mode:</strong> Creates an improved, ATS-friendly resume draft using your details, resume text, and job description keywords. Review before using.</div>
-        <textarea id="correctedOut" class="output" placeholder="Your corrected ATS-friendly resume draft will appear here..."></textarea>
+        <div class="notice" style="margin-bottom:12px"><strong>AI Auto-Fix:</strong> Reads your resume, auto-detects your data, injects the job-description keywords, rebuilds ATS-friendly sections and targets a <strong>91%+</strong> score. Review the bracketed placeholders and sample metrics before sending.</div>
+        <textarea id="correctedOut" class="output" placeholder="Your AI-improved ATS resume will appear here..."></textarea>
+        <p id="correctScore" class="mini"></p>
       </div>
 
       <p id="statusLine" class="hint"></p>
@@ -106,6 +107,7 @@
     if(s.emailSubject) $('emailSubject').value=s.emailSubject;
     if(s.emailBody) $('emailBodyOut').value=s.emailBody;
     if(s.corrected) $('correctedOut').value=s.corrected;
+    if(s.autoFixedAnalysis){ $('correctScore').textContent='AI ATS Score: '+s.autoFixedAnalysis.total+'%'+(s.autoFixedAnalysis.total>=91?' — 91%+ club 🏆':'')+' (generated automatically after analysis).'; }
     const cfg=getEmailJsConfig();
     $('emailjsPublicKey').value=cfg.publicKey||''; $('emailjsServiceId').value=cfg.serviceId||''; $('emailjsTemplateId').value=cfg.templateId||''; $('autoSendOnGenerate').checked=!!cfg.autoSendOnGenerate;
 
@@ -132,7 +134,19 @@
     $('saveEmailJsBtn').addEventListener('click', ()=>{ saveState({emailjsPublicKey:$('emailjsPublicKey').value.trim(), emailjsServiceId:$('emailjsServiceId').value.trim(), emailjsTemplateId:$('emailjsTemplateId').value.trim(), autoSendOnGenerate:$('autoSendOnGenerate').checked}); setEmailSendStatus('EmailJS settings saved in this browser.'); });
     $('sendEmailBtn').addEventListener('click', async ()=>{ saveState({emailjsPublicKey:$('emailjsPublicKey').value.trim(), emailjsServiceId:$('emailjsServiceId').value.trim(), emailjsTemplateId:$('emailjsTemplateId').value.trim(), autoSendOnGenerate:$('autoSendOnGenerate').checked, emailSubject:$('emailSubject').value, emailBody:$('emailBodyOut').value}); await sendDraftEmail(); });
 
-    $('genCorrectBtn').addEventListener('click', ()=>{ const d=getFormData(); const st=getState(); const v=generateCorrectedResume(d, st.analysis, st.resumeText||''); $('correctedOut').value=v; saveState({corrected:v}); setStatus('ATS-corrected resume draft generated.'); });
+    $('genCorrectBtn').addEventListener('click', ()=>{
+      const d=getFormData(); const st=getState();
+      if(!st.resumeText && isPlaceholder(d.name)){
+        setStatus('Please add your resume on the Resume & JD page first, then run the AI Auto-Fix.', true);
+        return;
+      }
+      const fixed=autoFixAnalysis(d, st.analysis, st.resumeText||'', st.jdText||'', 91);
+      $('correctedOut').value=fixed.text;
+      saveState({corrected:fixed.text, autoFixedResume:fixed.text, autoFixedAnalysis:fixed.analysis});
+      $('correctScore').textContent='AI ATS Score: '+fixed.analysis.total+'%'+(fixed.analysis.total>=91?' — 91%+ club 🏆':'');
+      setStatus('AI auto-fixed resume generated with '+fixed.analysis.total+'% ATS score.');
+      if(fixed.analysis.total>=91) burstConfetti(60);
+    });
     $('copyCorrectBtn').addEventListener('click', ()=>copyText($('correctedOut').value));
 
     updateMailto();

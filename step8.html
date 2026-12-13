@@ -57,7 +57,7 @@
 
       <div class="divider"></div>
       <h3>Resume Upload</h3>
-      <p class="sub">Upload your resume (PDF, DOCX, TXT) — text is extracted automatically for ATS scanning. You can also paste it later on the Resume &amp; JD page.</p>
+      <p class="sub">Upload your resume (PDF, DOCX, TXT) — AI extracts the text and auto-detects your name, email, college and skills. You can also paste it later on the Resume &amp; JD page.</p>
       <label for="resumeFile">Resume file (PDF, DOCX, TXT)</label>
       <div class="file-box">
         <div><strong>Choose your resume file</strong></div>
@@ -65,9 +65,10 @@
         <div id="fileName" class="file-name">No file selected</div>
       </div>
       <div class="actions">
-        <button class="btn btn-secondary btn-small" id="extractBtn" type="button">Extract Text from File</button>
+        <button class="btn btn-secondary btn-small" id="extractBtn" type="button">Extract Text & Auto-Detect</button>
         <button class="btn btn-secondary btn-small" id="clearResumeBtn" type="button">Clear Resume</button>
       </div>
+      <div id="autoDetectBox" class="auto-box hidden"></div>
       <p id="resumeInfo" class="hint">No resume uploaded yet.</p>
 
       <p id="statusLine" class="hint"></p>
@@ -104,6 +105,7 @@
     initCommon('step8');
 
     const fileInput = document.getElementById('resumeFile');
+    const fileBox = fileInput.closest('.file-box');
 
     function showResumeInfo(){
       const t = getState().resumeText || '';
@@ -122,23 +124,27 @@
     document.getElementById('extractBtn').addEventListener('click', async () => {
       const f = fileInput.files[0];
       if (!f) { setStatus('Please choose a resume file first.', true); return; }
-      setStatus('Extracting text from ' + f.name + '...');
+      setStatus('Extracting text & auto-detecting your details...');
+      fileBox && fileBox.classList.add('scanning');
       try {
         const text = cleanText(await extractTextFromFile(f));
         document.getElementById('resumeText') && (document.getElementById('resumeText').value = text);
         saveState({ resumeText: text, resumeFileName: f.name });
+        const det = parseResumeData(text);
+        const applied = autoApplyDetected(det);
         showResumeInfo();
         refreshSummary();
-        setStatus('Resume uploaded and text extracted successfully.');
+        setStatus('Resume uploaded. AI auto-detected ' + (applied.length ? applied.length + ' details' : 'your resume data') + ' — review the form above.');
       } catch (err) {
         console.error(err);
         setStatus('Could not extract text: ' + err.message, true);
-      }
+      } finally { fileBox && fileBox.classList.remove('scanning'); }
     });
 
     document.getElementById('clearResumeBtn').addEventListener('click', () => {
       fileInput.value = '';
       document.getElementById('fileName').textContent = 'No file selected';
+      document.getElementById('autoDetectBox') && document.getElementById('autoDetectBox').classList.add('hidden');
       saveState({ resumeText: '', resumeFileName: '' });
       showResumeInfo();
       refreshSummary();

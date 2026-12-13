@@ -21,7 +21,25 @@
   <main class="wrap">
     <section class="hero">
       <h2>ATS Scan <span class="hl">Result</span></h2>
-      <p class="lead">Your resume score, keyword match, section checks, and improvement suggestions.</p>
+      <p class="lead">Your resume score, keyword match, section checks — plus an AI auto-fix that pushes it past 91%.</p>
+    </section>
+
+    <section class="panel boost-panel hidden" id="boostPanel">
+      <div class="boost-head">
+        <span class="boost-tag">⚡ AI AUTO-FIX READY</span>
+        <h3>Your resume can jump to <span class="boost-number" id="boostTo">91</span>%</h3>
+        <p class="sub" style="margin-bottom:6px">AI auto-detected your data, added the missing keywords and rebuilt the resume structure to clear the 91%+ ATS bar.</p>
+      </div>
+      <div class="score-compare">
+        <div class="compare-col"><span class="compare-label">Before</span><div class="compare-score" id="boostFrom">0%</div></div>
+        <div class="compare-arrow">→</div>
+        <div class="compare-col after"><span class="compare-label">After AI Fix</span><div class="compare-score" id="boostToBig">0%</div></div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary btn-boost" id="applyBoostBtn" type="button">✨ Apply Improved Resume</button>
+        <a class="btn btn-secondary" href="step4.html">View Improved Draft</a>
+      </div>
+      <p id="boostStatus" class="hint"></p>
     </section>
 
     <section class="panel">
@@ -33,6 +51,7 @@
         </div>
         <div>
           <div id="verdict" class="verdict mid">No analysis yet.</div>
+          <div id="eliteBadge" class="elite-badge hidden">🏆 91%+ ATS Elite Club</div>
           <div id="verdictText" class="mini" style="line-height:1.75">Go to the Resume & JD page and click “Analyze Resume”.</div>
           <div class="meta-grid">
             <div class="meta"><div class="k">Keyword Match</div><div class="v" id="mKeywords">0%</div></div>
@@ -74,8 +93,47 @@
   <script>
     initCommon('step3');
     const a = getState().analysis;
-    if (a) { renderAnalysis(a); setStatus('Loaded your latest ATS analysis.'); }
-    else { setStatus('No analysis found. Go to the Resume & JD page and analyze a resume.', true); }
+    const before = getState().originalAnalysis || a;
+    if (a) {
+      renderAnalysis(a);
+      let st = getState();
+      let fixed = st.autoFixedAnalysis;
+      if ((!fixed || !st.autoFixedResume) && st.resumeText) {
+        try {
+          const base = st.originalAnalysis || a;
+          const r = autoFixAnalysis(getFormData(), base, st.resumeText || '', st.jdText || '', 91);
+          saveState({ autoFixedResume: r.text, autoFixedAnalysis: r.analysis, corrected: r.text });
+          st = getState(); fixed = r.analysis;
+        } catch (e) { console.error(e); }
+      }
+      if (fixed && fixed.total >= 91) {
+        document.getElementById('boostPanel').classList.remove('hidden');
+        document.getElementById('boostFrom').textContent = (before ? before.total : a.total) + '%';
+        document.getElementById('boostTo').textContent = fixed.total;
+        document.getElementById('boostToBig').textContent = fixed.total + '%';
+        if (st.analysisApplied) {
+          const btn = document.getElementById('applyBoostBtn');
+          btn.textContent = '✅ Applied — ' + fixed.total + '%'; btn.disabled = true;
+          document.getElementById('boostStatus').textContent = 'Improved resume is live. You can review/download it from the next page.';
+        }
+      }
+      setStatus('Loaded your latest AI ATS analysis.');
+    } else {
+      setStatus('No analysis found. Go to the Resume & JD page and run the AI scan.', true);
+    }
+
+    document.getElementById('applyBoostBtn').addEventListener('click', () => {
+      const st = getState();
+      if (!st.autoFixedAnalysis) return;
+      saveState({ originalAnalysis: st.originalAnalysis || st.analysis, analysis: st.autoFixedAnalysis, resumeText: st.autoFixedResume, corrected: st.autoFixedResume, analysisApplied: true });
+      renderAnalysis(st.autoFixedAnalysis);
+      burstConfetti(90);
+      const btn = document.getElementById('applyBoostBtn');
+      btn.textContent = '✅ Applied — ' + st.autoFixedAnalysis.total + '%';
+      btn.disabled = true;
+      document.getElementById('boostStatus').textContent = 'Improved resume is now your live ATS version. Download it from the Download page.';
+      setStatus('AI improved resume applied. New ATS score: ' + st.autoFixedAnalysis.total + '%.');
+    });
   </script>
 </body>
 </html>

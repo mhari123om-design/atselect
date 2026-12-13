@@ -23,10 +23,11 @@
   <main class="wrap">
     <section class="hero">
       <h2>Upload Resume & <span class="hl">Job Description</span></h2>
-      <p class="lead">Upload your resume (PDF/DOCX/TXT) or paste text. Add the job description for accurate ATS matching.</p>
+      <p class="lead">Upload your resume (PDF/DOCX/TXT) or paste text. AI auto-detects your data, scans ATS keywords and prepares a 91%+ improved resume automatically.</p>
     </section>
 
     <section class="panel">
+      <div class="notice" style="margin-bottom:16px"><strong>✨ AI Auto Mode:</strong> upload your resume — AUTOATS reads it automatically, detects your details, and builds an improved <strong>91%+ ATS version</strong>. You can review and apply it in one click.</div>
       <h3>Resume & JD Input</h3>
       <label for="resumeFile">Resume file (PDF, DOCX, TXT)</label>
       <div class="file-box">
@@ -35,10 +36,12 @@
         <div id="fileName" class="file-name">No file selected</div>
       </div>
       <div class="actions" style="margin-top:10px">
-        <button class="btn btn-secondary btn-small" id="extractBtn" type="button">Extract Text from File</button>
+        <button class="btn btn-secondary btn-small" id="extractBtn" type="button">Extract Text & Auto-Detect</button>
         <button class="btn btn-secondary btn-small" id="clearResumeBtn" type="button">Clear</button>
         <button class="btn btn-secondary btn-small" id="sampleBtn" type="button">Load Sample</button>
       </div>
+
+      <div id="autoDetectBox" class="auto-box hidden"></div>
 
       <label for="resumeText">Resume text (auto-filled or paste here)</label>
       <textarea id="resumeText" class="big" placeholder="Paste your resume text here..."></textarea>
@@ -47,7 +50,7 @@
       <textarea id="jdText" placeholder="Paste the job description here for keyword matching and scoring..."></textarea>
 
       <div class="actions">
-        <button class="btn btn-primary" id="analyzeBtn" type="button">Analyze Resume (ATS Scan)</button>
+        <button class="btn btn-primary" id="analyzeBtn" type="button">⚡ Analyze Resume (AI ATS Scan + Auto-Fix)</button>
         <a class="btn btn-secondary" href="step8.html">← Back</a>
         <a class="btn btn-primary" href="step3.html" id="goResultBtn">Next →</a>
       </div>
@@ -60,29 +63,53 @@
   <script>
     initCommon('step2');
     const fileInput = document.getElementById('resumeFile');
+    const fileBox = fileInput.closest('.file-box');
     fileInput.addEventListener('change', e => { const f=e.target.files[0]; document.getElementById('fileName').textContent = f ? f.name : 'No file selected'; });
-    document.getElementById('clearResumeBtn').addEventListener('click', ()=>{ fileInput.value=''; document.getElementById('fileName').textContent='No file selected'; document.getElementById('resumeText').value=''; saveState({resumeText:''}); setStatus('Resume cleared.'); });
+    document.getElementById('clearResumeBtn').addEventListener('click', ()=>{ fileInput.value=''; document.getElementById('fileName').textContent='No file selected'; document.getElementById('resumeText').value=''; document.getElementById('autoDetectBox').classList.add('hidden'); saveState({resumeText:''}); setStatus('Resume cleared.'); });
     document.getElementById('extractBtn').addEventListener('click', async ()=>{
       const f=fileInput.files[0]; if(!f){ setStatus('Please choose a resume file first.', true); return; }
-      setStatus('Extracting text...');
-      try { const text=cleanText(await extractTextFromFile(f)); document.getElementById('resumeText').value=text; saveState({resumeText:text}); setStatus('Text extracted. Review it, then click Analyze Resume.'); }
+      setStatus('Extracting text & auto-detecting your details...');
+      fileBox && fileBox.classList.add('scanning');
+      try {
+        const text=cleanText(await extractTextFromFile(f));
+        document.getElementById('resumeText').value=text;
+        saveState({resumeText:text});
+        const det=parseResumeData(text);
+        autoApplyDetected(det);
+        setStatus('Text extracted. AI auto-detected your details — review them, then analyze.');
+      }
       catch(err){ console.error(err); setStatus('Could not extract text: '+err.message, true); }
+      finally { fileBox && fileBox.classList.remove('scanning'); }
     });
     document.getElementById('analyzeBtn').addEventListener('click', ()=>{
+      const btn=document.getElementById('analyzeBtn');
       const resumeText=cleanText(document.getElementById('resumeText').value);
       const jdText=cleanText(document.getElementById('jdText').value);
       if(!resumeText){ setStatus('Please paste resume text or extract it from a file first.', true); return; }
-      const analysis=analyzeResume(resumeText,jdText);
-      saveState({resumeText, jdText, analysis});
-      setStatus('Analysis complete. Open the ATS Result page to see results.');
-      window.location.href='step3.html';
+      btn.disabled=true; btn.textContent='⏳ AI scanning + auto-fixing...';
+      setStatus('AI is reading your resume, detecting details and building a 91%+ version...');
+      setTimeout(()=>{
+        try{
+          const det=parseResumeData(resumeText); autoApplyDetected(det);
+          const jdData=parseJdData(jdText); const st=getState(); const patch={};
+          if(!st.roleName && jdData.role) patch.roleName=jdData.role;
+          if(!st.companyName && jdData.company) patch.companyName=jdData.company;
+          if(Object.keys(patch).length) saveState(patch);
+          const analysis=analyzeResume(resumeText,jdText);
+          const fixed=autoFixAnalysis(getFormData(),analysis,resumeText,jdText,91);
+          saveState({resumeText,jdText,analysis:fixed.analysis,originalAnalysis:analysis,autoFixedResume:fixed.text,autoFixedAnalysis:fixed.analysis,corrected:fixed.text,analysisApplied:true});
+          setStatus('AI scan complete! Original '+analysis.total+'% → Auto-Fixed '+fixed.analysis.total+'%.');
+          setTimeout(()=>{ window.location.href='step3.html'; }, 700);
+        }catch(err){ console.error(err); setStatus('AI scan failed: '+(err.message||err), true); btn.disabled=false; btn.textContent='⚡ Analyze Resume (AI ATS Scan + Auto-Fix)'; }
+      },60);
     });
     document.getElementById('sampleBtn').addEventListener('click', ()=>{
       const sampleResume = `Aarav Mehta\naarav.mehta@example.com | +91 90000 00000 | linkedin.com/in/aaravmehta | github.com/aaravmehta\n\nSummary\nMotivated B.Tech Computer Science student with hands-on experience in Python, SQL, and web development. Seeking a Software Engineer Intern role.\n\nEducation\nB.Tech in Computer Science, ABC College of Technology, 2022-2026\nCGPA: 8.4/10\n\nSkills\nPython, Java, SQL, HTML, CSS, JavaScript, Git, Data Structures, OOP, Problem Solving, Communication\n\nProjects\nStudent Attendance Management System\n- Built a web app using Python and SQL to manage attendance for 200+ students.\n- Improved record retrieval time by 30% by optimizing database queries.\n\nExperience\nWeb Development Intern, XYZ Solutions (Jun 2025 - Aug 2025)\n- Created responsive pages using HTML, CSS, and JavaScript.\n- Collaborated with a team of 4 to fix bugs and improve usability.\n\nCertifications\n- Python for Everybody (Coursera)\n- SQL Basics (HackerRank)`;
       const sampleJd = `Software Engineer Intern\nResponsibilities:\n- Develop and test software applications using Python, Java, or JavaScript.\n- Work with SQL databases and write efficient queries.\n- Collaborate with team members in an agile environment.\n- Debug issues and improve performance.\n- Use Git for version control.\n\nRequirements:\n- Pursuing B.Tech/BE in Computer Science or related field.\n- Knowledge of data structures, OOP, and problem solving.\n- Good communication skills.\n- Familiarity with web development (HTML, CSS, JavaScript) is a plus.`;
       document.getElementById('resumeText').value=sampleResume; document.getElementById('jdText').value=sampleJd;
       saveState({resumeText:sampleResume,jdText:sampleJd, studentName:'Aarav Mehta', studentEmail:'aarav.mehta@example.com', collegeName:'ABC College of Technology', department:'Computer Science', stream:'B.Tech CSE', companyName:'Infosys', roleName:'Software Engineer Intern', hrEmail:'hr@infosys.com'});
-      setStatus('Sample loaded. Click "Analyze Resume (ATS Scan)".');
+      const box=document.getElementById('autoDetectBox'); if(box) box.classList.add('hidden');
+      setStatus('Sample loaded. Click "Analyze Resume (AI ATS Scan + Auto-Fix)".');
     });
   </script>
 </body>
